@@ -1354,3 +1354,13 @@ html:has(.portfolio-public dialog[open]) {
   .p-study-map .p-switch button {font-size:clamp(.65rem,3vw,.8rem);padding-inline:0;}
 }
 .p-background summary {cursor:pointer;padding-block:10px;color:var(--p-accent);font-weight:600;}
+
+/* Keep native vertical scroll and zoom. Clip paint without a nested scroll
+   container, which would break sticky navigation on mobile Safari. */
+@media (max-width: 960px), (pointer: coarse) {
+  html:has(.portfolio-public #home) {overscroll-behavior-x:none;}
+  .portfolio-public:has(#home) {overflow-x:clip;}
+  .portfolio-public:has(#home) main {min-width:0;}
+  .p-hero .p-lens {inset-inline:0;margin-inline:auto;translate:none;}
+  .p-hero.p-pointer-active .p-lens {translate:none;}
+}

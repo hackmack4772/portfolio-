@@ -43,7 +43,7 @@ export function usePortfolioMotion(mainRef, route) {
             const order = siblings ? Array.prototype.indexOf.call(siblings, item) : 0;
             const card = item.classList.contains("p-card");
             const delay = card ? (order % 3) * 72 : 0;
-            const entryOffset = item.classList.contains("p-timeline-entry") ? "-14px 0" : "0 24px";
+            const entryOffset = item.classList.contains("p-timeline-entry") ? "0 12px" : "0 24px";
             const animation = item.animate(
               [{ opacity: 0.52, translate: entryOffset }, { opacity: 1, translate: "0 0" }],
               { duration: 580, delay, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" },

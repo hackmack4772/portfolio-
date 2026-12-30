@@ -52,3 +52,31 @@ test("project case studies explore each stage and retain fallback details", asyn
     await expect(button).toBeFocused();
   }
 });
+
+test.describe("touch scrolling", () => {
+  test.use({hasTouch:true,deviceScaleFactor:2});
+  test("home stays centered through scrolling and timeline reveals", async ({page}) => {
+    for(const width of [320,390,430]) {
+      await page.setViewportSize({width,height:820});
+      await page.goto("/");
+      const drift=await page.evaluate(async()=>{
+        const targets=[...document.querySelectorAll(".p-header,.p-lens,.p-hero-copy,.p-chapters,.p-project,.p-timeline-entry,.p-callout")];
+        const center=el=>{const rect=el.getBoundingClientRect();return rect.x+rect.width/2;};
+        const initial=targets.map(center);
+        let error=0;
+        const top=id=>document.getElementById(id).offsetTop-220;
+        for(const y of [0,70,155,top("work"),top("lab"),top("experience"),top("stack"),top("about"),0]){
+          window.scrollTo({left:50,top:y,behavior:"instant"});
+          for(let i=0;i<3;i++){
+            await new Promise(requestAnimationFrame);
+            error=Math.max(error,Math.abs(scrollX),document.documentElement.scrollWidth-innerWidth,
+              ...targets.map((el,j)=>Math.abs(center(el)-initial[j])));
+          }
+        }
+        return error;
+      });
+      expect(drift).toBeLessThan(1);
+      await expect(page.locator(".p-header")).toBeInViewport();
+    }
+  });
+});
