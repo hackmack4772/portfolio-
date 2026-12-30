@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { mountPortraitMotion } from "./portraitMotion";
 
-const REVEALS = ".p-hero-terminal-wrap, .p-section-heading, .p-project, .p-skill-grid > .p-card, .p-timeline-entry, .p-education-grid > .p-card, .p-sci-frame, .p-callout, .p-about-grid";
+const REVEALS = ".p-hero-terminal-wrap, .p-section-heading, .p-project, .p-skill-grid > .p-card, .p-timeline-entry, .p-education-grid > .p-card, .p-sci-frame, .p-map, .p-callout, .p-about-grid";
 const INTERACTIVE = ".p-project, .p-skill-grid > .p-card, .p-education-grid > .p-card, .p-proof > div, .p-sci-frame, .p-hero";
 const clamp = (n) => Math.min(1, Math.max(-1, n));
 
@@ -43,7 +43,8 @@ export function usePortfolioMotion(mainRef, route) {
             const order = siblings ? Array.prototype.indexOf.call(siblings, item) : 0;
             const card = item.classList.contains("p-card");
             const delay = card ? (order % 3) * 72 : 0;
-            const entryOffset = item.classList.contains("p-timeline-entry") ? "0 12px" : "0 24px";
+            // Keep controls in place if a tap lands during a reveal.
+            const entryOffset = item.querySelector("a,button,input") ? "0 0" : "0 12px";
             const animation = item.animate(
               [{ opacity: 0.52, translate: entryOffset }, { opacity: 1, translate: "0 0" }],
               { duration: 580, delay, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" },

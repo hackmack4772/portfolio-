@@ -94,3 +94,34 @@ test("recognition, course certificates and project history", async ({page})=>{
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   }
 });
+
+test("skills connect to listed projects without horizontal drift", async ({page})=>{
+  await page.setViewportSize({width:320,height:700});
+  await page.goto("/#stack");
+  const map=page.locator(".p-map");
+  await expect(map.locator(".p-stars button")).toHaveCount(6);
+  const boxes=await map.locator(".p-stars button").evaluateAll(nodes=>nodes.map(node=>{
+    const range=document.createRange();
+    range.selectNodeContents(node);
+    const {x,y,right,bottom,height}=node.getBoundingClientRect();
+    return {x,y,right,bottom,height,lines:range.getClientRects().length};
+  }));
+  for (const [i,a] of boxes.entries()) {
+    expect(a.lines).toBe(1);
+    expect(a.height).toBeGreaterThanOrEqual(44);
+    expect(boxes.slice(i+1).some(b=>a.x<b.right && a.right>b.x && a.y<b.bottom && a.bottom>b.y)).toBe(false);
+  }
+  for(const button of await map.locator(".p-stars button").all()){
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed","true");
+    await expect(map.locator("li").first()).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  }
+  await map.getByRole("button",{name:"Kafka"}).press("Enter");
+  const project=map.getByRole("button",{name:"Enterprise Loyalty Platform"});
+  await project.focus();
+  await project.press("Enter");
+  await expect(page.getByRole("dialog")).toContainText("access checks");
+  await page.keyboard.press("Escape");
+  await expect(project).toBeFocused();
+});

@@ -1,3 +1,4 @@
+import { SkillMap } from "./SkillMap";
 import { Credentials, Recognition } from "./Recognition";
 import { findStudy } from "./caseStudies";
 import { CaseStudy } from "./CaseStudy";
@@ -128,9 +129,11 @@ function ProjectsGrid({ projects, headingLevel = 3 }) {
   );
 }
 export function Home() {
+  const [skillProject, setSkillProject] = useState(null);
   const { about, projects } = usePortfolio();
   const displayYears = useExperience();
-  const name = text(about.name, "Aamir Saleem Lone");
+  const [firstName, ...surname] = text(about.name, "Aamir Saleem Lone").trim().split(/\s+/);
+  const name = [firstName, ...surname].join(" ");
   const featured = useMemo(
     () =>
       [...projects]
@@ -162,7 +165,7 @@ export function Home() {
           <p className="p-eyebrow p-role">
             <span className="p-dot" /> Software Engineer · Bengaluru, India
           </p>
-          <h1>{name.split(" ")[0]}<span className="p-surname">{name.slice(name.split(" ")[0].length)}</span><span className="p-accent">.</span></h1>
+          <h1>{firstName} <span className="p-surname">{surname.join(" ")}</span><span className="p-accent">.</span></h1>
           <p className="p-hero-role">Backend &amp; Full-Stack Engineer</p>
           <p className="p-hero-description">
             I build reliable, scalable software — from enterprise APIs and
@@ -248,8 +251,10 @@ export function Home() {
       <section id="stack" className="p-container p-section">
         <SectionHeading
           title="Technical toolkit"
-          description="Technologies I work with, grouped by their role in a system."
+          description="Choose a technology to see where I used it, then open a project to explore the details."
         />
+        <SkillMap onSelect={setSkillProject} />
+        {skillProject && <ProjectDialog project={skillProject} onClose={() => setSkillProject(null)} />}
         <SkillGroups />
       </section>
       <section id="about" className="p-container p-section">
