@@ -1,3 +1,5 @@
+import { findStudy } from "./caseStudies";
+import { CaseStudy } from "./CaseStudy";
 import { EngineeringLab } from "./EngineeringLab";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -48,12 +50,13 @@ function ProjectDialog({ project, onClose }) {
       });
     };
   }, []);
+  const study = findStudy(project.title);
   const code = safeURL(project.githubUrl || project.ghLink),
     live = safeURL(project.demoUrl || project.demoLink);
   return (
     <dialog
       ref={ref}
-      className="p-dialog"
+      className={study ? "p-dialog p-case-dialog" : "p-dialog"}
       aria-labelledby="project-title"
       onCancel={onClose}
       onClick={(e) => {
@@ -70,7 +73,7 @@ function ProjectDialog({ project, onClose }) {
         </button>
         <p className="p-eyebrow">{text(project.category, "Engineering")}</p>
         <h2 id="project-title">{text(project.title, "Project details")}</h2>
-        <p>{plain(project.description)}</p>
+        {study ? <><CaseStudy study={study} /><details className="p-background"><summary>Project overview</summary><p>{plain(project.description)}</p></details></> : <p>{plain(project.description)}</p>}
         <h3>Technologies</h3>
         <ul className="p-tags">
           {techs(project.technologies).map((t) => (

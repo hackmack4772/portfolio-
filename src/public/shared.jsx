@@ -1,3 +1,4 @@
+import { findStudy } from "./caseStudies";
 import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
@@ -137,11 +138,12 @@ export function ExperienceList() {
 export function ProjectCard({ project, onSelect, headingLevel = 3 }) {
   const title = text(project.title, "Untitled project");
   const Heading = headingLevel === 2 ? "h2" : "h3";
+  const study = findStudy(title);
   return (
     <article className="p-card p-project">
       <p className="p-eyebrow">{text(project.category, "Engineering")}</p>
       <Heading>{title}</Heading>
-      <p>{plain(project.description)}</p>
+      <p>{study?.headline ?? plain(project.description)}</p>
       <ul className="p-tags">
         {techs(project.technologies)
           .slice(0, 5)
@@ -154,7 +156,7 @@ export function ProjectCard({ project, onSelect, headingLevel = 3 }) {
         className="p-text-link"
         onClick={() => onSelect(project)}
       >
-        View details <span className="p-visually-hidden">for {title}</span>
+        View details{study && " · Case study"} <span className="p-visually-hidden">for {title}</span>
         <ArrowRight size={16} />
       </button>
     </article>
