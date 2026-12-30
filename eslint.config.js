@@ -5,9 +5,9 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default [
-  { ignores: ['dist'] },
+  { ignores: ['dist', 'dist-ssr', '**/node_modules', 'playwright-report', 'test-results'] },
   {
-    files: ['**/*.{js,jsx}'],
+    files: ['**/*.{js,jsx,mjs,cjs}'],
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,
@@ -17,7 +17,7 @@ export default [
         sourceType: 'module',
       },
     },
-    settings: { react: { version: '18.3' } },
+    settings: { react: { version: '19.0' } },
     plugins: {
       react,
       'react-hooks': reactHooks,
@@ -28,12 +28,15 @@ export default [
       ...react.configs.recommended.rules,
       ...react.configs['jsx-runtime'].rules,
       ...reactHooks.configs.recommended.rules,
-      'react/jsx-no-target-blank': 'off',
+      'react/jsx-no-target-blank': 'error',
+      // React 19 no longer runs component PropTypes checks. Validate CMS data at its boundary.
+      'react/prop-types': 'off',
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },
       ],
     },
-    loader: { '.js': 'jsx' }, // Added loader configuration
   },
+  { files: ['src/Context/**/*.jsx'], rules: { 'react-refresh/only-export-components': ['warn', { allowExportNames: ['useDarkMode', 'usePortfolio', 'useLoading'] }] } },
+  { files: ['functions/**/*.{js,cjs}', 'scripts/**/*.{js,mjs}', 'tests/**/*.{js,mjs}', 'playwright*.config.js', 'vite.config.js'], languageOptions: { globals: globals.node } },
 ]

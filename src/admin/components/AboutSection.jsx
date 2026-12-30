@@ -1,16 +1,15 @@
-import React, { useState, useEffect } from 'react';
-import { getFirestore, doc, getDoc, updateDoc, setDoc } from 'firebase/firestore/lite';
+import { useState, useEffect } from 'react';
+import { getFirestore, doc, getDoc, setDoc } from 'firebase/firestore/lite';
 import { usePortfolio } from '../../Context/PortfolioDataContext';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { 
-  User, 
-  Save, 
-  Image as ImageIcon, 
-  Plus, 
-  Trash2, 
-  GraduationCap, 
-  Briefcase, 
-  FileText,
+import {
+  User,
+  Save,
+  Image as ImageIcon,
+  Plus,
+  Trash2,
+  GraduationCap,
+  Briefcase,
   Loader2,
   CheckCircle,
   AlertCircle
@@ -27,7 +26,7 @@ const AboutSection = () => {
     education: [],
     experience: []
   });
-  
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState({ text: '', type: '' });
@@ -36,7 +35,13 @@ const AboutSection = () => {
   const [newExperience, setNewExperience] = useState({ company: '', position: '', period: '', description: '' });
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
-  
+  useEffect(() => {
+    if (!imageFile) return;
+    const url = URL.createObjectURL(imageFile);
+    setImagePreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imageFile]);
+
   const db = getFirestore();
   const storage = getStorage();
 
@@ -45,9 +50,9 @@ const AboutSection = () => {
       try {
         const docRef = doc(db, "content", "about");
         const docSnap = await getDoc(docRef);
-        
+
         if (docSnap.exists()) {
-          setAboutData(docSnap.data());
+          setAboutData(prev => ({...prev, ...docSnap.data(), skills: Array.isArray(docSnap.data().skills) ? docSnap.data().skills : [], education: Array.isArray(docSnap.data().education) ? docSnap.data().education : [], experience: Array.isArray(docSnap.data().experience) ? docSnap.data().experience : []}));
         }
       } catch (error) {
         console.error("Error fetching about data:", error);
@@ -70,8 +75,13 @@ const AboutSection = () => {
 
   const handleImageChange = (e) => {
     if (e.target.files[0]) {
-      setImageFile(e.target.files[0]);
-      setImagePreview(URL.createObjectURL(e.target.files[0]));
+      const file = e.target.files[0];
+      if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+        setMessage({ text: 'Choose a JPEG, PNG, WebP or GIF image up to 5 MB.', type: 'error' });
+        e.target.value = '';
+        return;
+      }
+      setImageFile(file);
     }
   };
 
@@ -99,8 +109,8 @@ const AboutSection = () => {
   };
 
   const addEducation = () => {
-    if (newEducation.institution.trim() === '' || 
-        newEducation.degree.trim() === '' || 
+    if (newEducation.institution.trim() === '' ||
+        newEducation.degree.trim() === '' ||
         newEducation.year.trim() === '') return;
     setAboutData(prev => ({
       ...prev,
@@ -117,8 +127,8 @@ const AboutSection = () => {
   };
 
   const addExperience = () => {
-    if (newExperience.company.trim() === '' || 
-        newExperience.position.trim() === '' || 
+    if (newExperience.company.trim() === '' ||
+        newExperience.position.trim() === '' ||
         newExperience.period.trim() === '') return;
     setAboutData(prev => ({
       ...prev,
@@ -156,13 +166,14 @@ const AboutSection = () => {
           updatedData.photoURL = photoURL;
         }
       }
-      
+
       const docRef = doc(db, "content", "about");
       await setDoc(docRef, updatedData, { merge: true });
       refreshData();
-      
+
       setAboutData(updatedData);
       setImageFile(null);
+      setImagePreview('');
       setMessage({ text: 'Bio & personal details updated successfully!', type: 'success' });
     } catch (error) {
       console.error("Error saving about data:", error);
@@ -183,7 +194,7 @@ const AboutSection = () => {
 
   return (
     <div className="flex flex-col gap-8 pb-10">
-      
+
       {/* Header action */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -193,7 +204,7 @@ const AboutSection = () => {
           </h2>
           <p className="text-xs text-text-muted mt-1">Configure your personal presentation, profile avatar, and core details.</p>
         </div>
-        <button 
+        <button
           className="flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-mono uppercase tracking-wider text-bg-base bg-accent font-bold hover:bg-accent/80 hover:shadow-[0_0_12px_rgba(12,251,255,0.25)] transition cursor-pointer shrink-0 self-start sm:self-center"
           onClick={saveAboutData}
           disabled={saving}
@@ -205,9 +216,9 @@ const AboutSection = () => {
 
       {/* Messages */}
       {message.text && (
-        <div className={`flex items-center gap-2 p-4 rounded-xl border ${
-          message.type === 'success' 
-            ? 'border-green-500/30 bg-green-500/10 text-green-500' 
+        <div role="status" className={`flex items-center gap-2 p-4 rounded-xl border ${
+          message.type === 'success'
+            ? 'border-green-500/30 bg-green-500/10 text-green-500'
             : 'border-red-500/30 bg-red-500/10 text-red-500'
         }`}>
           {message.type === 'success' ? <CheckCircle className="w-4.5 h-4.5 shrink-0" /> : <AlertCircle className="w-4.5 h-4.5 shrink-0" />}
@@ -217,31 +228,31 @@ const AboutSection = () => {
 
       {/* Inputs Form */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
+
         {/* Left Card: Core text detail */}
         <div className="lg:col-span-8 flex flex-col gap-6">
           <div className="glass-panel p-6 rounded-3xl border border-border-base/50 shadow-md flex flex-col gap-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Full Name */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Full Display Name</label>
-                <input 
-                  type="text" 
-                  name="name" 
-                  value={aboutData.name || ''} 
-                  onChange={handleInputChange} 
+                <label htmlFor="aboutsection-1" className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Full Display Name</label>
+                <input id="aboutsection-1"
+                  type="text"
+                  name="name"
+                  value={aboutData.name || ''}
+                  onChange={handleInputChange}
                   className="w-full px-4 py-2.5 bg-bg-sub/30 border border-border-base/40 rounded-xl text-xs md:text-sm text-text-base focus:outline-none focus:border-accent"
                 />
               </div>
 
               {/* Title */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Professional Role Title</label>
-                <input 
-                  type="text" 
-                  name="title" 
-                  value={aboutData.title || ''} 
-                  onChange={handleInputChange} 
+                <label htmlFor="aboutsection-2" className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Professional Role Title</label>
+                <input id="aboutsection-2"
+                  type="text"
+                  name="title"
+                  value={aboutData.title || ''}
+                  onChange={handleInputChange}
                   className="w-full px-4 py-2.5 bg-bg-sub/30 border border-border-base/40 rounded-xl text-xs md:text-sm text-text-base focus:outline-none focus:border-accent"
                 />
               </div>
@@ -249,11 +260,11 @@ const AboutSection = () => {
 
             {/* Description */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Personal Biography Bio</label>
-              <textarea 
-                name="description" 
-                value={aboutData.description || ''} 
-                onChange={handleInputChange} 
+              <label htmlFor="aboutsection-3" className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Personal Biography Bio</label>
+              <textarea id="aboutsection-3"
+                name="description"
+                value={aboutData.description || ''}
+                onChange={handleInputChange}
                 className="w-full px-4 py-2.5 bg-bg-sub/30 border border-border-base/40 rounded-xl text-xs md:text-sm text-text-base focus:outline-none focus:border-accent resize-none"
                 rows="6"
               />
@@ -265,20 +276,20 @@ const AboutSection = () => {
         <div className="lg:col-span-4 flex flex-col gap-6">
           <div className="glass-panel p-6 rounded-3xl border border-border-base/50 shadow-md flex flex-col items-center justify-center gap-4 text-center">
             <span className="text-[10px] font-mono text-text-muted uppercase tracking-widest self-start border-b border-border-base/40 w-full pb-2">Profile Avatar</span>
-            
+
             <div className="w-40 h-40 rounded-2xl border border-border-base/50 p-1 relative overflow-hidden bg-bg-sub/20 shadow-md">
-              <img 
-                src={imagePreview || aboutData.photoURL || 'https://via.placeholder.com/150'} 
-                alt="Profile Preview" 
+              <img
+                src={imagePreview || aboutData.photoURL || '/avatar.jpeg'}
+                alt="Profile Preview"
                 className="w-full h-full object-cover rounded-xl select-none"
               />
             </div>
 
             <div className="relative w-full">
-              <input 
-                type="file" 
-                accept="image/*" 
-                onChange={handleImageChange} 
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
                 className="absolute inset-0 opacity-0 w-full cursor-pointer h-full z-10"
                 id="profile-photo"
               />
@@ -303,12 +314,12 @@ const AboutSection = () => {
         <div className="flex flex-wrap gap-2 py-2">
           {aboutData.skills && aboutData.skills.length > 0 ? (
             aboutData.skills.map((skill, index) => (
-              <div 
-                key={index} 
+              <div
+                key={index}
                 className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg-sub/80 border border-border-base/40 text-xs font-mono"
               >
                 <span>{skill}</span>
-                <button 
+                <button
                   onClick={() => removeSkill(index)}
                   className="text-text-muted hover:text-red-500 font-bold focus:outline-none cursor-pointer"
                 >
@@ -323,15 +334,15 @@ const AboutSection = () => {
 
         {/* Inline Skill Add */}
         <div className="flex gap-3 max-w-md items-center">
-          <input 
-            type="text" 
-            value={newSkill} 
-            onChange={(e) => setNewSkill(e.target.value)} 
+          <input
+            type="text"
+            value={newSkill}
+            onChange={(e) => setNewSkill(e.target.value)}
             placeholder="Add general tag..."
             className="flex-1 px-4 py-2.5 bg-bg-sub/30 border border-border-base/40 rounded-xl text-xs md:text-sm text-text-base focus:outline-none focus:border-accent"
             onKeyDown={(e) => { if(e.key === 'Enter') { e.preventDefault(); addSkill(); } }}
           />
-          <button 
+          <button
             className="flex items-center gap-1 px-4 py-2.5 rounded-xl border border-border-base text-xs font-mono uppercase hover:border-accent/50 hover:bg-accent/10 transition cursor-pointer shrink-0"
             onClick={addSkill}
           >
@@ -352,8 +363,8 @@ const AboutSection = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {aboutData.education && aboutData.education.length > 0 ? (
             aboutData.education.map((edu, index) => (
-              <div 
-                key={index} 
+              <div
+                key={index}
                 className="flex items-start justify-between gap-4 p-4 rounded-2xl bg-bg-sub/30 border border-border-base/40"
               >
                 <div className="space-y-1">
@@ -361,7 +372,7 @@ const AboutSection = () => {
                   <p className="text-xs text-text-muted">{edu.institution}</p>
                   <p className="text-[10px] font-mono text-accent">{edu.year}</p>
                 </div>
-                <button 
+                <button
                   onClick={() => removeEducation(index)}
                   className="p-2 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-colors cursor-pointer shrink-0"
                   title="Delete record"
@@ -378,24 +389,24 @@ const AboutSection = () => {
         {/* Form fields */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-border-base/40 pt-4 items-end">
           <div className="flex flex-col gap-1.5">
-            <label className="text-[9px] font-mono text-text-muted uppercase tracking-wider">Institution</label>
-            <input 
-              type="text" 
-              name="institution" 
-              value={newEducation.institution} 
-              onChange={handleEducationChange} 
+            <label htmlFor="aboutsection-4" className="text-[9px] font-mono text-text-muted uppercase tracking-wider">Institution</label>
+            <input id="aboutsection-4"
+              type="text"
+              name="institution"
+              value={newEducation.institution}
+              onChange={handleEducationChange}
               className="w-full px-4 py-2 bg-bg-sub/30 border border-border-base/40 rounded-xl text-xs text-text-base focus:outline-none"
               placeholder="e.g. SVIET College"
             />
           </div>
-          
+
           <div className="flex flex-col gap-1.5">
-            <label className="text-[9px] font-mono text-text-muted uppercase tracking-wider">Degree / Grade</label>
-            <input 
-              type="text" 
-              name="degree" 
-              value={newEducation.degree} 
-              onChange={handleEducationChange} 
+            <label htmlFor="aboutsection-5" className="text-[9px] font-mono text-text-muted uppercase tracking-wider">Degree / Grade</label>
+            <input id="aboutsection-5"
+              type="text"
+              name="degree"
+              value={newEducation.degree}
+              onChange={handleEducationChange}
               className="w-full px-4 py-2 bg-bg-sub/30 border border-border-base/40 rounded-xl text-xs text-text-base focus:outline-none"
               placeholder="e.g. MCA, CGPA: 9.0"
             />
@@ -404,15 +415,15 @@ const AboutSection = () => {
           <div className="flex flex-col gap-1.5">
             <label className="text-[9px] font-mono text-text-muted uppercase tracking-wider">Period</label>
             <div className="flex gap-2 w-full">
-              <input 
-                type="text" 
-                name="year" 
-                value={newEducation.year} 
-                onChange={handleEducationChange} 
+              <input
+                type="text"
+                name="year"
+                value={newEducation.year}
+                onChange={handleEducationChange}
                 className="flex-1 px-4 py-2 bg-bg-sub/30 border border-border-base/40 rounded-xl text-xs text-text-base focus:outline-none"
                 placeholder="e.g. 2023 - 2025"
               />
-              <button 
+              <button
                 onClick={addEducation}
                 className="flex items-center gap-1 px-3 py-2 rounded-xl bg-accent text-bg-base text-xs font-mono uppercase font-bold hover:bg-accent/80 transition-colors cursor-pointer shrink-0"
               >
@@ -435,8 +446,8 @@ const AboutSection = () => {
         <div className="flex flex-col gap-4">
           {aboutData.experience && aboutData.experience.length > 0 ? (
             aboutData.experience.map((exp, index) => (
-              <div 
-                key={index} 
+              <div
+                key={index}
                 className="flex items-start justify-between gap-4 p-4 rounded-2xl bg-bg-sub/30 border border-border-base/40"
               >
                 <div className="space-y-1">
@@ -444,7 +455,7 @@ const AboutSection = () => {
                   <p className="text-[10px] font-mono text-accent">{exp.period}</p>
                   <p className="text-xs text-text-muted text-justify pt-1 leading-relaxed">{exp.description}</p>
                 </div>
-                <button 
+                <button
                   onClick={() => removeExperience(index)}
                   className="p-2 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-colors cursor-pointer shrink-0"
                   title="Delete record"
@@ -462,36 +473,36 @@ const AboutSection = () => {
         <div className="border-t border-border-base/40 pt-4 flex flex-col gap-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-[9px] font-mono text-text-muted uppercase tracking-wider">Company</label>
-              <input 
-                type="text" 
-                name="company" 
-                value={newExperience.company} 
-                onChange={handleExperienceChange} 
+              <label htmlFor="aboutsection-6" className="text-[9px] font-mono text-text-muted uppercase tracking-wider">Company</label>
+              <input id="aboutsection-6"
+                type="text"
+                name="company"
+                value={newExperience.company}
+                onChange={handleExperienceChange}
                 className="w-full px-4 py-2 bg-bg-sub/30 border border-border-base/40 rounded-xl text-xs text-text-base focus:outline-none"
                 placeholder="e.g. Mahindra Comviva"
               />
             </div>
-            
+
             <div className="flex flex-col gap-1.5">
-              <label className="text-[9px] font-mono text-text-muted uppercase tracking-wider">Position</label>
-              <input 
-                type="text" 
-                name="position" 
-                value={newExperience.position} 
-                onChange={handleExperienceChange} 
+              <label htmlFor="aboutsection-7" className="text-[9px] font-mono text-text-muted uppercase tracking-wider">Position</label>
+              <input id="aboutsection-7"
+                type="text"
+                name="position"
+                value={newExperience.position}
+                onChange={handleExperienceChange}
                 className="w-full px-4 py-2 bg-bg-sub/30 border border-border-base/40 rounded-xl text-xs text-text-base focus:outline-none"
                 placeholder="e.g. Full-Stack Developer"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-[9px] font-mono text-text-muted uppercase tracking-wider">Period</label>
-              <input 
-                type="text" 
-                name="period" 
-                value={newExperience.period} 
-                onChange={handleExperienceChange} 
+              <label htmlFor="aboutsection-8" className="text-[9px] font-mono text-text-muted uppercase tracking-wider">Period</label>
+              <input id="aboutsection-8"
+                type="text"
+                name="period"
+                value={newExperience.period}
+                onChange={handleExperienceChange}
                 className="w-full px-4 py-2 bg-bg-sub/30 border border-border-base/40 rounded-xl text-xs text-text-base focus:outline-none"
                 placeholder="e.g. 2023 - Present"
               />
@@ -499,18 +510,18 @@ const AboutSection = () => {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-[9px] font-mono text-text-muted uppercase tracking-wider">Responsibilities description</label>
-            <textarea 
-              name="description" 
-              value={newExperience.description} 
-              onChange={handleExperienceChange} 
+            <label htmlFor="aboutsection-9" className="text-[9px] font-mono text-text-muted uppercase tracking-wider">Responsibilities description</label>
+            <textarea id="aboutsection-9"
+              name="description"
+              value={newExperience.description}
+              onChange={handleExperienceChange}
               className="w-full px-4 py-2 bg-bg-sub/30 border border-border-base/40 rounded-xl text-xs text-text-base focus:outline-none resize-none"
               placeholder="Outline what you achieved or coded..."
               rows="3.5"
             />
           </div>
 
-          <button 
+          <button
             onClick={addExperience}
             className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-accent text-bg-base text-xs font-mono uppercase font-bold hover:bg-accent/80 transition-colors cursor-pointer w-48 self-end"
           >
@@ -522,7 +533,7 @@ const AboutSection = () => {
 
       {/* Bottom controls */}
       <div className="flex justify-end border-t border-border-base/40 pt-6">
-        <button 
+        <button
           className="flex items-center gap-1.5 px-6 py-3 rounded-full text-xs font-mono uppercase tracking-wider text-bg-base bg-accent font-bold hover:bg-accent/80 hover:shadow-[0_0_15px_rgba(12,251,255,0.35)] transition cursor-pointer"
           onClick={saveAboutData}
           disabled={saving}

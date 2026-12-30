@@ -19,7 +19,7 @@
 // Bumped to 2: every client was holding a 6-hour-fresh copy from before the
 // image fields were corrected, so the fix was invisible to anyone who had
 // loaded the site recently. Raising this drops every existing cache entry.
-const VERSION = 2;
+const VERSION = 4;
 const KEY = `hackmack:portfolio:v${VERSION}`;
 
 // Short on purpose. The first version skipped the network entirely for six

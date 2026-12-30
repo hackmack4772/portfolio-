@@ -1,23 +1,22 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  getFirestore, 
-  collection, 
-  getDocs, 
-  doc, 
-  addDoc, 
-  updateDoc, 
-  deleteDoc 
+import { useState, useEffect } from 'react';
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  doc,
+  addDoc,
+  updateDoc,
+  deleteDoc
 } from 'firebase/firestore/lite';
 import { usePortfolio } from '../../Context/PortfolioDataContext';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { 
-  FolderGit2, 
-  Plus, 
-  Trash2, 
-  Edit2, 
-  Image as ImageIcon, 
-  Loader2, 
-  CheckCircle, 
+import {
+  FolderGit2,
+  Trash2,
+  Edit2,
+  Image as ImageIcon,
+  Loader2,
+  CheckCircle,
   AlertCircle,
   Eye,
   Github,
@@ -26,6 +25,7 @@ import {
   Star
 } from 'lucide-react';
 import { app } from '../utils/firebase';
+import { safeURL } from '../../public/utils';
 
 const db = getFirestore(app);
 const storage = getStorage(app);
@@ -37,7 +37,7 @@ const ProjectsSection = () => {
   const [saving, setSaving] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
   const [message, setMessage] = useState({ text: '', type: '' });
-  
+
   const [projectData, setProjectData] = useState({
     title: '',
     description: '',
@@ -49,9 +49,15 @@ const ProjectsSection = () => {
     featured: false,
     date: ''
   });
-  
+
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
+  useEffect(() => {
+    if (!imageFile) return;
+    const url = URL.createObjectURL(imageFile);
+    setImagePreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imageFile]);
 
   useEffect(() => {
     fetchProjects();
@@ -63,19 +69,19 @@ const ProjectsSection = () => {
       const hackmackDocRef = doc(db, "hackmack", "user_projects");
       const projectsRef = collection(hackmackDocRef, "projectsData");
       const querySnapshot = await getDocs(projectsRef);
-      
+
       const projectsList = querySnapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data()
       }));
-      
+
       // Sort projects by date if available, or title
       projectsList.sort((a, b) => {
-        const dateA = new Date(a.date) || 0;
-        const dateB = new Date(b.date) || 0;
+        const dateA = Date.parse(a.date) || 0;
+        const dateB = Date.parse(b.date) || 0;
         return dateB - dateA;
       });
-      
+
       setProjects(projectsList);
     } catch (error) {
       console.error("Error fetching projects:", error);
@@ -95,8 +101,13 @@ const ProjectsSection = () => {
 
   const handleImageChange = (e) => {
     if (e.target.files[0]) {
-      setImageFile(e.target.files[0]);
-      setImagePreview(URL.createObjectURL(e.target.files[0]));
+      const file = e.target.files[0];
+      if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+        setMessage({ text: 'Choose a JPEG, PNG, WebP or GIF image up to 5 MB.', type: 'error' });
+        e.target.value = '';
+        return;
+      }
+      setImageFile(file);
     }
   };
 
@@ -119,25 +130,25 @@ const ProjectsSection = () => {
     }
 
     try {
-      let projectToAdd = { 
+      let projectToAdd = {
         ...projectData,
         date: projectData.date || new Date().toISOString().split('T')[0],
-        technologies: typeof projectData.technologies === 'string' 
+        technologies: typeof projectData.technologies === 'string'
           ? projectData.technologies.split(',').map(tech => tech.trim()).filter(Boolean)
           : projectData.technologies
       };
-      
+
       if (imageFile) {
         const url = await uploadImage();
         if (url) projectToAdd.imageUrl = url;
       }
-      
+
       const hackmackDocRef = doc(db, "hackmack", "user_projects");
       const docRef = await addDoc(collection(hackmackDocRef, "projectsData"), projectToAdd);
       refreshData();
-      
+
       setProjects(prev => [{ id: docRef.id, ...projectToAdd }, ...prev]);
-      
+
       // Reset form
       resetForm();
       setMessage({ text: 'New project card created successfully!', type: 'success' });
@@ -152,28 +163,28 @@ const ProjectsSection = () => {
   const handleUpdateProject = async (e) => {
     e.preventDefault();
     if (!editingProject) return;
-    
+
     setSaving(true);
     setMessage({ text: '', type: '' });
 
     try {
-      let updatedProject = { 
+      let updatedProject = {
         ...projectData,
         technologies: typeof projectData.technologies === 'string'
           ? projectData.technologies.split(',').map(tech => tech.trim()).filter(Boolean)
           : projectData.technologies
       };
-      
+
       if (imageFile) {
         const url = await uploadImage();
         if (url) updatedProject.imageUrl = url;
       }
-      
+
       const hackmackDocRef = doc(db, "hackmack", "user_projects");
       const docRef = doc(collection(hackmackDocRef, "projectsData"), editingProject.id);
       await updateDoc(docRef, updatedProject);
       refreshData();
-      
+
       setProjects(prev => prev.map(p => p.id === editingProject.id ? { id: p.id, ...updatedProject } : p));
       resetForm();
       setMessage({ text: 'Project card updated successfully!', type: 'success' });
@@ -187,13 +198,13 @@ const ProjectsSection = () => {
 
   const handleDeleteProject = async (projectId) => {
     if (!window.confirm('Are you sure you want to delete this project?')) return;
-    
+
     try {
       const hackmackDocRef = doc(db, "hackmack", "user_projects");
       const docRef = doc(collection(hackmackDocRef, "projectsData"), projectId);
       await deleteDoc(docRef);
       refreshData();
-      
+
       setProjects(prev => prev.filter(p => p.id !== projectId));
       setMessage({ text: 'Project card deleted successfully!', type: 'success' });
     } catch (error) {
@@ -247,7 +258,7 @@ const ProjectsSection = () => {
 
   return (
     <div className="flex flex-col gap-8 pb-10">
-      
+
       {/* Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -261,9 +272,9 @@ const ProjectsSection = () => {
 
       {/* Message feedback */}
       {message.text && (
-        <div className={`flex items-center gap-2 p-4 rounded-xl border ${
-          message.type === 'success' 
-            ? 'border-green-500/30 bg-green-500/10 text-green-500' 
+        <div role="status" className={`flex items-center gap-2 p-4 rounded-xl border ${
+          message.type === 'success'
+            ? 'border-green-500/30 bg-green-500/10 text-green-500'
             : 'border-red-500/30 bg-red-500/10 text-red-500'
         }`}>
           {message.type === 'success' ? <CheckCircle className="w-4.5 h-4.5 shrink-0" /> : <AlertCircle className="w-4.5 h-4.5 shrink-0" />}
@@ -273,19 +284,19 @@ const ProjectsSection = () => {
 
       {/* Editor layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
+
         {/* Left column: Add / Edit Form Card */}
         <div className="lg:col-span-5 flex flex-col gap-6 lg:sticky lg:top-28">
-          <form 
+          <form
             onSubmit={editingProject ? handleUpdateProject : handleAddProject}
             className="glass-panel p-6 rounded-3xl border border-border-base/50 shadow-md flex flex-col gap-4 relative overflow-hidden"
           >
             <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-primary to-accent opacity-35" />
-            
+
             <h3 className="text-xs font-mono uppercase tracking-widest text-text-base flex items-center justify-between border-b border-border-base/40 pb-2">
               <span className="flex items-center gap-1.5"><FolderGit2 className="w-4 h-4 text-accent" /> {editingProject ? 'Edit Project Specs' : 'Create Project Specs'}</span>
               {editingProject && (
-                <button 
+                <button
                   type="button"
                   onClick={resetForm}
                   className="p-1 rounded-lg hover:bg-bg-sub/80 text-text-muted hover:text-text-base cursor-pointer"
@@ -297,12 +308,12 @@ const ProjectsSection = () => {
 
             {/* Title */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Project Title</label>
-              <input 
-                type="text" 
-                name="title" 
-                value={projectData.title} 
-                onChange={handleInputChange} 
+              <label htmlFor="projectssection-1" className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Project Title</label>
+              <input id="projectssection-1"
+                type="text"
+                name="title"
+                value={projectData.title}
+                onChange={handleInputChange}
                 placeholder="e.g. Chat App, AI Engine"
                 className="w-full px-4 py-2 bg-bg-sub/30 border border-border-base/40 rounded-xl text-xs text-text-base focus:outline-none"
                 required
@@ -311,11 +322,11 @@ const ProjectsSection = () => {
 
             {/* Description */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Project Summary</label>
-              <textarea 
-                name="description" 
-                value={projectData.description} 
-                onChange={handleInputChange} 
+              <label htmlFor="projectssection-2" className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Project Summary</label>
+              <textarea id="projectssection-2"
+                name="description"
+                value={projectData.description}
+                onChange={handleInputChange}
                 placeholder="Write summary here..."
                 className="w-full px-4 py-2 bg-bg-sub/30 border border-border-base/40 rounded-xl text-xs text-text-base focus:outline-none resize-none"
                 rows="4"
@@ -325,11 +336,11 @@ const ProjectsSection = () => {
             {/* Category and Date */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Category</label>
-                <select 
-                  name="category" 
-                  value={projectData.category} 
-                  onChange={handleInputChange} 
+                <label htmlFor="projectssection-3" className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Category</label>
+                <select id="projectssection-3"
+                  name="category"
+                  value={projectData.category}
+                  onChange={handleInputChange}
                   className="w-full px-4 py-2 bg-bg-sub/30 border border-border-base/40 rounded-xl text-xs text-text-muted focus:outline-none cursor-pointer"
                 >
                   <option value="web">Web</option>
@@ -341,12 +352,12 @@ const ProjectsSection = () => {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Release Date</label>
-                <input 
-                  type="date" 
-                  name="date" 
-                  value={projectData.date} 
-                  onChange={handleInputChange} 
+                <label htmlFor="projectssection-4" className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Release Date</label>
+                <input id="projectssection-4"
+                  type="date"
+                  name="date"
+                  value={projectData.date}
+                  onChange={handleInputChange}
                   className="w-full px-4 py-2 bg-bg-sub/30 border border-border-base/40 rounded-xl text-xs text-text-muted focus:outline-none"
                 />
               </div>
@@ -354,12 +365,12 @@ const ProjectsSection = () => {
 
             {/* Technologies */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Technologies (Comma separated)</label>
-              <input 
-                type="text" 
-                name="technologies" 
-                value={projectData.technologies} 
-                onChange={handleInputChange} 
+              <label htmlFor="projectssection-5" className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Technologies (Comma separated)</label>
+              <input id="projectssection-5"
+                type="text"
+                name="technologies"
+                value={projectData.technologies}
+                onChange={handleInputChange}
                 placeholder="e.g. React, Express, MySQL"
                 className="w-full px-4 py-2 bg-bg-sub/30 border border-border-base/40 rounded-xl text-xs text-text-base focus:outline-none"
               />
@@ -368,24 +379,24 @@ const ProjectsSection = () => {
             {/* URLs */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Demo / Live Link</label>
-                <input 
-                  type="url" 
-                  name="demoUrl" 
-                  value={projectData.demoUrl} 
-                  onChange={handleInputChange} 
+                <label htmlFor="projectssection-6" className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Demo / Live Link</label>
+                <input id="projectssection-6"
+                  type="url"
+                  name="demoUrl"
+                  value={projectData.demoUrl}
+                  onChange={handleInputChange}
                   placeholder="https://..."
                   className="w-full px-4 py-2 bg-bg-sub/30 border border-border-base/40 rounded-xl text-xs text-text-base focus:outline-none"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider">GitHub Code Link</label>
-                <input 
-                  type="url" 
-                  name="githubUrl" 
-                  value={projectData.githubUrl} 
-                  onChange={handleInputChange} 
+                <label htmlFor="projectssection-7" className="text-[10px] font-mono text-text-muted uppercase tracking-wider">GitHub Code Link</label>
+                <input id="projectssection-7"
+                  type="url"
+                  name="githubUrl"
+                  value={projectData.githubUrl}
+                  onChange={handleInputChange}
                   placeholder="https://github.com/..."
                   className="w-full px-4 py-2 bg-bg-sub/30 border border-border-base/40 rounded-xl text-xs text-text-base focus:outline-none"
                 />
@@ -402,10 +413,10 @@ const ProjectsSection = () => {
                   </div>
                 ) : null}
                 <div className="relative flex-1">
-                  <input 
-                    type="file" 
-                    accept="image/*" 
-                    onChange={handleImageChange} 
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
                     className="absolute inset-0 opacity-0 w-full cursor-pointer h-full z-10"
                     id="project-image"
                   />
@@ -420,17 +431,17 @@ const ProjectsSection = () => {
             {/* Featured and Save Actions */}
             <div className="flex items-center justify-between border-t border-border-base/30 pt-4">
               <label className="flex items-center gap-2 text-xs font-mono text-text-muted cursor-pointer select-none">
-                <input 
-                  type="checkbox" 
-                  name="featured" 
-                  checked={projectData.featured} 
-                  onChange={handleInputChange} 
+                <input
+                  type="checkbox"
+                  name="featured"
+                  checked={projectData.featured}
+                  onChange={handleInputChange}
                   className="w-4 h-4 rounded border-border-base bg-bg-sub text-accent focus:ring-accent cursor-pointer"
                 />
                 <span className="flex items-center gap-1"><Star className={`w-3.5 h-3.5 ${projectData.featured ? 'text-accent fill-accent' : ''}`} /> Highlight Project</span>
               </label>
-              
-              <button 
+
+              <button
                 type="submit"
                 disabled={saving}
                 className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider text-bg-base bg-accent font-bold hover:bg-accent/80 hover:shadow-[0_0_12px_rgba(12,251,255,0.25)] transition cursor-pointer select-none"
@@ -453,13 +464,13 @@ const ProjectsSection = () => {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {projects.map((project) => (
-                <div 
+                <div
                   key={project.id}
                   className="glass-panel rounded-2xl overflow-hidden border border-border-base/50 shadow-md hover:border-primary/30 transition duration-300 flex flex-col justify-between"
                 >
                   <div className="relative h-28 bg-bg-sub/20 overflow-hidden flex items-center justify-center border-b border-border-base/30">
                     {project.imageUrl ? (
-                      <img src={project.imageUrl} alt={project.title} className="w-full h-full object-cover" />
+                      <img src={safeURL(project.imageUrl)} alt={project.title} className="w-full h-full object-cover" />
                     ) : (
                       <FolderGit2 className="w-8 h-8 text-text-muted opacity-40" />
                     )}
@@ -480,24 +491,24 @@ const ProjectsSection = () => {
                     </div>
 
                     <div className="flex gap-2 justify-end pt-3 border-t border-border-base/30">
-                      {project.githubUrl && (
-                        <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="p-2 rounded bg-bg-sub/50 border border-border-base/40 text-text-muted hover:text-primary transition-colors cursor-pointer">
+                      {safeURL(project.githubUrl) && (
+                        <a href={safeURL(project.githubUrl)} target="_blank" rel="noopener noreferrer" className="p-2 rounded bg-bg-sub/50 border border-border-base/40 text-text-muted hover:text-primary transition-colors cursor-pointer">
                           <Github className="w-3.5 h-3.5" />
                         </a>
                       )}
-                      {project.demoUrl && (
-                        <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="p-2 rounded bg-bg-sub/50 border border-border-base/40 text-text-muted hover:text-accent transition-colors cursor-pointer">
+                      {safeURL(project.demoUrl) && (
+                        <a href={safeURL(project.demoUrl)} target="_blank" rel="noopener noreferrer" className="p-2 rounded bg-bg-sub/50 border border-border-base/40 text-text-muted hover:text-accent transition-colors cursor-pointer">
                           <Eye className="w-3.5 h-3.5" />
                         </a>
                       )}
-                      <button 
+                      <button
                         onClick={() => handleEditProject(project)}
                         className="p-2 rounded bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors cursor-pointer"
                         title="Edit Project"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
-                      <button 
+                      <button
                         onClick={() => handleDeleteProject(project.id)}
                         className="p-2 rounded bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-colors cursor-pointer"
                         title="Delete Project"

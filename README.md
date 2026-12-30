@@ -1,8 +1,38 @@
-# React + Vite
+# Hackmack · Aamir Saleem Lone
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19, Vite and statically pre-rendered route HTML, hydrated by React. The public portfolio uses a canonical profile with deferred optional CMS reads and validated cached data. Admin is lazy-loaded and requires a Firebase Auth administrator custom claim.
 
-Currently, two official plugins are available:
+## Development and quality gates
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Node.js 22 recommended. Run `npm ci`, then `npm run dev`.
+- `npm run lint` — full repository lint, zero warnings required.
+- `npm test` — canonical data unit tests.
+- `npm run build` — client + SSR build and generated route HTML.
+- `npm run test:e2e` — public regression suite (install Playwright browsers first: `npx playwright install chromium firefox webkit`).
+- `npm ci --prefix functions && npm --prefix functions test` — Cloud Function authorization unit tests.
+- `npx firebase-tools@16.0.1 emulators:exec --only auth,firestore,storage --project demo-portfolio "npm run test:rules && npm run test:admin"` — isolated rules and admin UI tests (Java 25 needed). Never run against a live project.
+- `VITE_PROFILE=true npm run dev` enables development-only React Profiler commit samples at `window.__portfolioProfile`.
+
+GitHub Actions reruns these quality gates on main. The public suite tests the built site using a static server with explicit route handling. Use an actual Vercel preview/production URL to validate deployed status and headers.
+
+## Deployment
+
+`dist/` is intentionally tracked: the existing Vercel project uses dist as its root directory. Always run the build before committing. The output includes the generated HTML, current assets and Vercel routing configuration. The broad SPA catch-all is removed so unmatched URLs can serve the static 404 with HTTP 404. Validate live Home, About, Projects, Résumé, Education, Contact, Admin, unknown URL and asset URLs after deployment. Public route metadata and the 1200×630 social-preview PNG are built into the HTML.
+
+## Security and Firebase release procedure
+
+The checked-in `firestore.rules` and `storage.rules` are deny-by-default outside known public records and restrict all writes to administrators. Pushing this Git repository **does not deploy Firebase rules or Cloud Functions**.
+
+Before manually deploying Firebase changes, use the Firebase/Google Cloud console to verify the existing rules and administrator UID, back up current data/rules, and run the emulator suite. Then, from an authenticated project-owner machine:
+
+1. Install locked functions dependencies (`npm ci --prefix functions`).
+2. Grant the existing authorized administrator the custom claim using the audited script: `GOOGLE_CLOUD_PROJECT=hackmack4772 node scripts/provision-admin.mjs VERIFIED_UID --apply`. The script requires Application Default Credentials. Never guess a UID. The user must sign out and back in.
+3. Set the Cloudinary connection URL through Secret Manager (`firebase functions:secrets:set CLOUDINARY_URL --project hackmack4772`) only if the separate delete function is required. Do not commit secrets or service-account files.
+4. After checking rules/emulator tests, deploy Firestore and Storage rules with `firebase deploy --only firestore:rules,storage --project hackmack4772`. Deploy functions separately with `firebase deploy --only functions --project hackmack4772` after checking Node 22 and Secret Manager. Existing first-generation names are retained to avoid silently migrating function generations.
+5. Verify ordinary sign-in is denied, admin can manage permitted content/images, and logged-out users can still read the public records. No destructive live test is required.
+
+**Important:** after the website release, accounts without the new `admin: true` claim cannot enter the admin workspace. Public visitors are unaffected. Firebase and EmailJS public identifiers are not administrator secrets. EmailJS client throttling is not abuse protection: limit allowed origins/templates in the EmailJS dashboard, enable service-side protection if available, and verify a single real delivery with the owner. No provider settings are changed by this repo.
+
+## Content
+
+`src/data/profile.js` is the canonical fallback. `node scripts/sync-profile.mjs` is a no-network dry run; an explicit `--write` with project-owner ADC merges records, never deletes them. Public visual tokens are fixed for consistency; admin palette customization does not override public design. The original real portrait is kept. Remote profile image and CV URLs can be used when valid; the local PDF is always available as fallback. Verify the updated CV, education details and career claims before using it for applications. Regenerate the local PDF with `python scripts/generate-resume.py` (ReportLab).

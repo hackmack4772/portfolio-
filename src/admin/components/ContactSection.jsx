@@ -1,17 +1,17 @@
-import React, { useState, useEffect } from 'react';
-import { getFirestore, doc, getDoc, updateDoc, setDoc } from 'firebase/firestore/lite';
+import { useState, useEffect } from 'react';
+import { getFirestore, doc, getDoc, setDoc } from 'firebase/firestore/lite';
 import { usePortfolio } from '../../Context/PortfolioDataContext';
-import { 
-  Mail, 
-  Phone, 
-  MapPin, 
-  FileText, 
-  Github, 
-  Linkedin, 
-  Twitter, 
-  Instagram, 
-  Facebook, 
-  Youtube, 
+import {
+  Mail,
+  Phone,
+  MapPin,
+  FileText,
+  Github,
+  Linkedin,
+  Twitter,
+  Instagram,
+  Facebook,
+  Youtube,
   Globe,
   Save,
   CheckCircle,
@@ -35,11 +35,11 @@ const ContactSection = () => {
     },
     resumeURL: ''
   });
-  
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState({ text: '', type: '' });
-  
+
   const db = getFirestore();
 
   useEffect(() => {
@@ -47,9 +47,9 @@ const ContactSection = () => {
       try {
         const docRef = doc(db, "content", "contact");
         const docSnap = await getDoc(docRef);
-        
+
         if (docSnap.exists()) {
-          setContactData(docSnap.data());
+          setContactData(prev => ({...prev, ...docSnap.data(), socialLinks: {...prev.socialLinks, ...docSnap.data().socialLinks}}));
         }
       } catch (error) {
         console.error("Error fetching contact data:", error);
@@ -119,7 +119,7 @@ const ContactSection = () => {
 
   return (
     <div className="flex flex-col gap-6 pb-10">
-      
+
       {/* Heading */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -129,8 +129,8 @@ const ContactSection = () => {
           </h2>
           <p className="text-xs text-text-muted mt-1">Configure email, phone, location address, and active social profiles.</p>
         </div>
-        
-        <button 
+
+        <button
           className="flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-mono uppercase tracking-wider text-bg-base bg-accent font-bold hover:bg-accent/80 hover:shadow-[0_0_12px_rgba(12,251,255,0.25)] transition cursor-pointer shrink-0 self-start sm:self-center"
           onClick={saveContactData}
           disabled={saving}
@@ -142,9 +142,9 @@ const ContactSection = () => {
 
       {/* Messages */}
       {message.text && (
-        <div className={`flex items-center gap-2 p-4 rounded-xl border ${
-          message.type === 'success' 
-            ? 'border-green-500/30 bg-green-500/10 text-green-500' 
+        <div role="status" className={`flex items-center gap-2 p-4 rounded-xl border ${
+          message.type === 'success'
+            ? 'border-green-500/30 bg-green-500/10 text-green-500'
             : 'border-red-500/30 bg-red-500/10 text-red-500'
         }`}>
           {message.type === 'success' ? <CheckCircle className="w-4.5 h-4.5 shrink-0" /> : <AlertCircle className="w-4.5 h-4.5 shrink-0" />}
@@ -154,12 +154,12 @@ const ContactSection = () => {
 
       {/* Forms Panels */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
+
         {/* Left Side: General Info Card */}
         <div className="lg:col-span-6 flex flex-col gap-6">
           <div className="glass-panel p-6 rounded-3xl border border-border-base/50 shadow-md flex flex-col gap-5 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-primary to-accent opacity-30" />
-            
+
             <h3 className="text-xs font-mono uppercase tracking-widest text-text-base pb-2 border-b border-border-base/40 flex items-center gap-1.5">
               <Mail className="w-4 h-4 text-accent" />
               <span>General Information</span>
@@ -170,11 +170,11 @@ const ContactSection = () => {
               <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Email Address</label>
               <div className="relative rounded-xl border border-border-base/40 focus-within:border-accent transition-colors">
                 <Mail className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input 
-                  type="email" 
-                  name="email" 
-                  value={contactData.email || ''} 
-                  onChange={handleInputChange} 
+                <input
+                  type="email"
+                  name="email"
+                  value={contactData.email || ''}
+                  onChange={handleInputChange}
                   placeholder="admin@hackmack.com"
                   className="w-full pl-10 pr-4 py-2.5 bg-bg-sub/30 rounded-xl text-xs text-text-base focus:outline-none"
                 />
@@ -186,11 +186,11 @@ const ContactSection = () => {
               <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Phone Number</label>
               <div className="relative rounded-xl border border-border-base/40 focus-within:border-accent transition-colors">
                 <Phone className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input 
-                  type="tel" 
-                  name="phone" 
-                  value={contactData.phone || ''} 
-                  onChange={handleInputChange} 
+                <input
+                  type="tel"
+                  name="phone"
+                  value={contactData.phone || ''}
+                  onChange={handleInputChange}
                   placeholder="+91-9596581274"
                   className="w-full pl-10 pr-4 py-2.5 bg-bg-sub/30 rounded-xl text-xs text-text-base focus:outline-none"
                 />
@@ -202,11 +202,11 @@ const ContactSection = () => {
               <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Resume / Document URL</label>
               <div className="relative rounded-xl border border-border-base/40 focus-within:border-accent transition-colors">
                 <FileText className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input 
-                  type="url" 
-                  name="resumeURL" 
-                  value={contactData.resumeURL || ''} 
-                  onChange={handleInputChange} 
+                <input
+                  type="url"
+                  name="resumeURL"
+                  value={contactData.resumeURL || ''}
+                  onChange={handleInputChange}
                   placeholder="https://..."
                   className="w-full pl-10 pr-4 py-2.5 bg-bg-sub/30 rounded-xl text-xs text-text-base focus:outline-none"
                 />
@@ -219,10 +219,10 @@ const ContactSection = () => {
               <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider">Address Location</label>
               <div className="relative rounded-xl border border-border-base/40 focus-within:border-accent transition-colors">
                 <MapPin className="w-4 h-4 text-text-muted absolute left-3.5 top-4" />
-                <textarea 
-                  name="address" 
-                  value={contactData.address || ''} 
-                  onChange={handleInputChange} 
+                <textarea
+                  name="address"
+                  value={contactData.address || ''}
+                  onChange={handleInputChange}
                   placeholder="Address details..."
                   className="w-full pl-10 pr-4 py-2.5 bg-bg-sub/30 rounded-xl text-xs text-text-base focus:outline-none resize-none"
                   rows="3"
@@ -236,7 +236,7 @@ const ContactSection = () => {
         <div className="lg:col-span-6 flex flex-col gap-6">
           <div className="glass-panel p-6 rounded-3xl border border-border-base/50 shadow-md flex flex-col gap-4 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-primary to-accent opacity-30" />
-            
+
             <h3 className="text-xs font-mono uppercase tracking-widest text-text-base pb-2 border-b border-border-base/40 flex items-center gap-1.5">
               <Globe className="w-4 h-4 text-primary animate-pulse" />
               <span>Social Media Handles</span>
@@ -250,11 +250,11 @@ const ContactSection = () => {
                   <label className="text-[9px] font-mono text-text-muted uppercase tracking-wider">{social.label}</label>
                   <div className="relative rounded-xl border border-border-base/40 focus-within:border-accent transition-colors">
                     <SocialIcon className={`w-4 h-4 ${social.color} absolute left-3.5 top-1/2 -translate-y-1/2`} />
-                    <input 
-                      type="url" 
-                      name={social.name} 
-                      value={value} 
-                      onChange={handleSocialLinkChange} 
+                    <input
+                      type="url"
+                      name={social.name}
+                      value={value}
+                      onChange={handleSocialLinkChange}
                       placeholder="https://..."
                       className="w-full pl-10 pr-4 py-2.5 bg-bg-sub/30 rounded-xl text-xs text-text-base focus:outline-none"
                     />
@@ -269,7 +269,7 @@ const ContactSection = () => {
 
       {/* Footer controls */}
       <div className="flex justify-end border-t border-border-base/40 pt-6">
-        <button 
+        <button
           className="flex items-center gap-1.5 px-6 py-3 rounded-full text-xs font-mono uppercase tracking-wider text-bg-base bg-accent font-bold hover:bg-accent/80 hover:shadow-[0_0_15px_rgba(12,251,255,0.35)] transition cursor-pointer"
           onClick={saveContactData}
           disabled={saving}

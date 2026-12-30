@@ -1,0 +1,67 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+const routes = ['/', '/projects', '/about', '/resume', '/education', '/contact'];
+test.beforeEach(async ({page}) => {
+  // Deterministic, offline-safe rendering. A separate case tests actual failed network.
+  await page.addInitScript(() => sessionStorage.setItem('portfolio:retryAfter', String(Date.now()+60_000)));
+});
+for (const size of [{width:1440,height:900},{width:390,height:844},{width:320,height:568},{width:768,height:1024}]) {
+  test(`responsive public routes at ${size.width}px`, async ({page}) => {
+    await page.setViewportSize(size);
+    const errors=[];
+    page.on('pageerror', error=>errors.push(error.message));
+    for (const route of routes) {
+      expect((await page.goto(route)).status()).toBe(200);
+      await expect(page.getByRole('heading',{level:1})).toHaveCount(1);
+      const width=await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);
+      expect(width[0]).toBeLessThanOrEqual(width[1]);
+      await expect(page.locator('meta[name=description]')).toHaveCount(1);
+      if(size.width===1440||size.width===390){
+        const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+        expect(result.violations).toEqual([]);
+      }
+    }
+    expect(errors).toEqual([]);
+  });
+}
+test('404 returns status and readable page', async ({page}) => {
+  expect((await page.goto('/nonexistent/audit-page')).status()).toBe(404);
+  await expect(page.getByRole('heading',{level:1})).toHaveText('Page not found');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, follow');
+});
+test('mobile menu keyboard and project detail focus restoration', async ({page}) => {
+  await page.setViewportSize({width:390,height:844}); await page.goto('/');
+  const open=page.getByRole('button',{name:'Open menu'});
+  await open.click(); await expect(page.getByRole('dialog',{name:'Navigation menu'})).toBeVisible();
+  await page.keyboard.press('Escape'); await expect(open).toBeFocused();
+  await open.click(); await page.getByRole('navigation',{name:'Mobile primary'}).getByRole('link',{name:'Projects'}).click();
+  await expect(page).toHaveURL(/\/projects$/);
+  const trigger=page.getByRole('button',{name:/View details/}).first();
+  await trigger.click(); await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape'); await expect(trigger).toBeFocused();
+});
+test('résumé download and contact form mock', async ({page}) => {
+  await page.goto('/resume');
+  const downloadPromise=page.waitForEvent('download');
+  await page.getByRole('link',{name:'Download résumé'}).first().click();
+  const download=await downloadPromise;
+  expect(download.suggestedFilename()).toBe('Aamir_Saleem_Lone_Resume.pdf');
+  await page.route('https://api.emailjs.com/**', route=>route.fulfill({status:200,body:'OK'}));
+  await page.goto('/contact');
+  await page.getByLabel('Name',{exact:true}).fill('QA Tester');
+  await page.getByLabel('Email',{exact:true}).fill('qa@example.com');
+  await page.getByLabel('Subject',{exact:true}).fill('Test');
+  await page.getByLabel('Message',{exact:true}).fill('This is simulated, not a real email.');
+  await page.getByRole('button',{name:'Send message'}).click();
+  await expect(page.getByRole('status')).toHaveText('Message sent. Thank you for reaching out.');
+});
+test('theme persists; offline documents still have content', async ({page,context}) => {
+  await page.goto('/');
+  await page.getByRole('button',{name:/Switch to dark mode/}).click();
+  await page.reload(); await expect(page.getByRole('button',{name:/Switch to light mode/})).toBeVisible();
+  await context.setOffline(true);
+  // Already-mounted public navigation works without a new network response.
+  await page.getByRole('navigation',{name:'Primary',exact:true}).getByRole('link',{name:'Projects'}).click();
+  await expect(page.getByRole('heading',{level:1})).toHaveText('Projects & systems');
+  await expect(page.getByRole('button',{name:/View details/}).first()).toBeVisible();
+});

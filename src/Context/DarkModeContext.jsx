@@ -1,123 +1,104 @@
-import React, { createContext, useState, useContext, useEffect } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { usePortfolio } from "./PortfolioDataContext";
-
-// Create the Context
-const DarkModeContext = createContext();
-
-// Helper to apply colors
-const applyColors = (isDark, c) => {
-  const root = document.documentElement;
-  if (!c) return;
-
-  // Common colors
-  if (c.primaryColor) root.style.setProperty('--primary-color', c.primaryColor);
-  if (c.primaryHover) root.style.setProperty('--primary-hover', c.primaryHover);
-  if (c.secondaryColor) root.style.setProperty('--secondary-color', c.secondaryColor);
-  if (c.accentColor) root.style.setProperty('--accent-color', c.accentColor);
-  if (c.successColor) root.style.setProperty('--success-color', c.successColor);
-  if (c.errorColor) root.style.setProperty('--error-color', c.errorColor);
-  if (c.warningColor) root.style.setProperty('--warning-color', c.warningColor);
-  if (c.infoColor) root.style.setProperty('--info-color', c.infoColor);
-
-  if (isDark) {
-    root.style.setProperty('--bg-color', c.darkBg || '#0c0f15');
-    root.style.setProperty('--bg-secondary', c.darkBgSecondary || '#111420');
-    root.style.setProperty('--text-color', c.darkText || '#f5f5f5');
-    root.style.setProperty('--text-secondary', c.darkTextSecondary || '#ababab');
-    root.style.setProperty('--border-color', c.darkBorder || 'rgba(143, 16, 183, 0.2)');
-    root.style.setProperty('--card-bg', c.darkCardBg || 'rgba(20, 24, 39, 0.6)');
-    root.style.setProperty('--shadow', c.darkShadow || 'rgba(0, 0, 0, 0.5)');
-    root.style.setProperty('--navbar-bg', c.darkNavbar || 'rgba(12, 15, 21, 0.8)');
-  } else {
-    root.style.setProperty('--bg-color', c.lightBg || '#f8f9fa');
-    root.style.setProperty('--bg-secondary', c.lightBgSecondary || '#edf0f5');
-    root.style.setProperty('--text-color', c.lightText || '#1e2530');
-    root.style.setProperty('--text-secondary', c.lightTextSecondary || '#4a5568');
-    root.style.setProperty('--border-color', c.lightBorder || 'rgba(3, 163, 165, 0.2)');
-    root.style.setProperty('--card-bg', c.lightCardBg || 'rgba(255, 255, 255, 0.7)');
-    root.style.setProperty('--shadow', c.lightShadow || 'rgba(0, 0, 0, 0.08)');
-    root.style.setProperty('--navbar-bg', c.lightNavbar || 'rgba(248, 249, 250, 0.85)');
+const DarkModeContext = createContext(null);
+const getPreference = () => {
+  try {
+    const value = localStorage.getItem("theme");
+    return value === "dark" || value === "light" ? value : null;
+  } catch {
+    return null;
   }
 };
-
-// Create a Provider Component
-export const DarkModeProvider = ({ children }) => {
+const systemDark = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-color-scheme: dark)").matches;
+export function DarkModeProvider({ children }) {
   const { colors } = usePortfolio();
-
-  // Check for user's system preference
-  const prefersDarkMode = () => {
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  };
-
-  // Get initial mode from localStorage or system preference
-  const getInitialMode = () => {
-    const savedMode = localStorage.getItem("theme");
-    if (savedMode) {
-      return savedMode === "dark";
-    }
-    // Use system preference as fallback
-    return prefersDarkMode();
-  };
-
-  const [isDarkMode, setIsDarkMode] = useState(getInitialMode);
-
-  // Toggle between dark and light mode
-  const toggleDarkMode = () => {
-    setIsDarkMode((prevMode) => !prevMode);
-  };
-
-  // Set specific mode
-  const setDarkMode = (value) => {
-    setIsDarkMode(Boolean(value));
-  };
-
-  // Listen for system preference changes
+  const [preference, setPreference] = useState(null);
+  const [system, setSystem] = useState(false);
+  const [ready, setReady] = useState(false);
+  const isDarkMode = preference ? preference === "dark" : system;
+  const setDarkMode = useCallback(
+    (value) => setPreference(value ? "dark" : "light"),
+    [],
+  );
+  const toggleDarkMode = useCallback(
+    () => setPreference(isDarkMode ? "light" : "dark"),
+    [isDarkMode],
+  );
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = () => {
-      // Only update if user hasn't set a preference in localStorage
-      if (!localStorage.getItem("theme")) {
-        setIsDarkMode(mediaQuery.matches);
-      }
-    };
-
-    // Add listener if browser supports it
-    if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener('change', handleChange);
-      return () => mediaQuery.removeEventListener('change', handleChange);
-    } else if (mediaQuery.addListener) {
-      // For older browsers
-      mediaQuery.addListener(handleChange);
-      return () => mediaQuery.removeListener(handleChange);
-    }
+    setPreference(getPreference());
+    setSystem(systemDark());
+    setReady(true);
+    const m = window.matchMedia("(prefers-color-scheme: dark)");
+    const change = (e) => setSystem(e.matches);
+    m.addEventListener("change", change);
+    return () => m.removeEventListener("change", change);
   }, []);
-
-  // Update localStorage and document class when the mode changes
   useEffect(() => {
-    // Store the current theme preference
-    localStorage.setItem("theme", isDarkMode ? "dark" : "light");
-    
-    // Update the document root class
-    const rootElement = document.documentElement;
-    if (isDarkMode) {
-      rootElement.classList.remove("light-mode");
-      document.body.classList.remove("light-mode");
-    } else {
-      rootElement.classList.add("light-mode");
-      document.body.classList.add("light-mode");
+    if (!ready) return;
+    document.documentElement.classList.toggle("light-mode", !isDarkMode);
+    document.body.classList.toggle("light-mode", !isDarkMode);
+    document.documentElement.style.colorScheme = isDarkMode ? "dark" : "light";
+    if (preference)
+      try {
+        localStorage.setItem("theme", preference);
+      } catch {
+        /* private mode */
+      }
+  }, [isDarkMode, preference, ready]);
+  useEffect(() => {
+    if (!colors) return;
+    const root = document.documentElement;
+    const fields = isDarkMode
+      ? {
+          darkBg: "--bg-color",
+          darkBgSecondary: "--bg-secondary",
+          darkText: "--text-color",
+          darkTextSecondary: "--text-secondary",
+          darkBorder: "--border-color",
+          darkCardBg: "--card-bg",
+          darkNavbar: "--navbar-bg",
+        }
+      : {
+          lightBg: "--bg-color",
+          lightBgSecondary: "--bg-secondary",
+          lightText: "--text-color",
+          lightTextSecondary: "--text-secondary",
+          lightBorder: "--border-color",
+          lightCardBg: "--card-bg",
+          lightNavbar: "--navbar-bg",
+        };
+    const pairs = {
+      ...fields,
+      primaryColor: "--primary-color",
+      secondaryColor: "--secondary-color",
+      accentColor: "--accent-color",
+    };
+    for (const [key, variable] of Object.entries(pairs)) {
+      if (typeof colors[key] === "string" && CSS.supports("color", colors[key]))
+        root.style.setProperty(variable, colors[key]);
     }
-
-    if (colors) {
-      applyColors(isDarkMode, colors);
-    }
+    return () =>
+      Object.values(pairs).forEach((variable) =>
+        root.style.removeProperty(variable),
+      );
   }, [isDarkMode, colors]);
-
+  const value = useMemo(
+    () => ({ isDarkMode, toggleDarkMode, setDarkMode, colors }),
+    [isDarkMode, toggleDarkMode, setDarkMode, colors],
+  );
   return (
-    <DarkModeContext.Provider value={{ isDarkMode, toggleDarkMode, setDarkMode, colors }}>
+    <DarkModeContext.Provider value={value}>
       {children}
     </DarkModeContext.Provider>
   );
-};
-
-// Custom Hook to use the DarkModeContext
+}
 export const useDarkMode = () => useContext(DarkModeContext);

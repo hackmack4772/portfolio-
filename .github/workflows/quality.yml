@@ -1,0 +1,54 @@
+name: Portfolio quality
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-public-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm audit --audit-level=high
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: public-test-results
+          path: test-results/
+  firebase-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: npm ci
+      - run: npm ci --prefix functions
+      - run: npm --prefix functions test
+      - run: npm --prefix functions audit --audit-level=high
+      - run: npx playwright install --with-deps chromium
+      - run: npx --yes firebase-tools@16.0.1 emulators:exec --only auth,firestore,storage --project demo-portfolio "npm run test:rules && npm run test:admin"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: admin-test-results
+          path: test-results/

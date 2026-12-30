@@ -1,0 +1,33 @@
+export const SITE = "https://hackmack.vercel.app";
+export const META = {
+  "/": {
+    title: "Aamir Saleem Lone | Backend & Full-Stack Engineer",
+    description:
+      "Software Engineer at Comviva building enterprise loyalty platforms, APIs and distributed systems with Node.js, React, TypeScript, PostgreSQL, Kafka and Redis.",
+  },
+  "/about": {
+    title: "About | Aamir Saleem Lone",
+    description:
+      "Engineering experience, technical background and career history of Aamir Saleem Lone, Software Engineer in Bengaluru.",
+  },
+  "/projects": {
+    title: "Projects | Aamir Saleem Lone",
+    description:
+      "Explore software engineering work in enterprise loyalty, real-time streaming, healthcare, CRM and mobile applications.",
+  },
+  "/resume": {
+    title: "Resume | Aamir Saleem Lone",
+    description:
+      "View or download the professional résumé of Aamir Saleem Lone, software engineer specialising in backend and full-stack development.",
+  },
+  "/education": {
+    title: "Education | Aamir Saleem Lone",
+    description:
+      "Academic qualifications and technical learning of Aamir Saleem Lone, MCA and BCA.",
+  },
+  "/contact": {
+    title: "Contact | Aamir Saleem Lone",
+    description:
+      "Contact Aamir Saleem Lone about software engineering roles and collaborations.",
+  },
+};
