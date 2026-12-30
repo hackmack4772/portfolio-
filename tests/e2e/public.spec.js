@@ -152,7 +152,9 @@ for (const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,56
     await page.goto('/');
     const portrait=page.locator('.p-lens img');
     await portrait.evaluate(img=>img.decode());
-    expect(await portrait.evaluate(img=>img.naturalWidth)).toBe(width<=700?640:1254);
+    await page.locator('.p-portrait-turn').evaluate(async el=>{ await Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))); });
+    expect(await portrait.evaluate(img=>img.naturalWidth)).toBe(width<=700?640:1024);
+    expect(await portrait.evaluate(img=>new URL(img.currentSrc).pathname)).toBe(width<=700?"/cyber/aamir-hacker-640.webp":"/cyber/aamir-hacker.webp");
     const photo=await portrait.boundingBox();
     const terminal=await page.locator('.p-hero-code').boundingBox();
     const hero=await page.locator('.p-hero').boundingBox();
@@ -178,3 +180,35 @@ for (const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,56
     if (process.env.PORTFOLIO_PREVIEW) await page.screenshot({path:`../audit-evidence/story-${width}.png`});
   });
 }
+
+test('cyberpunk artwork is served on the About page and the plain portrait is retired', async ({page,request})=>{
+  await page.goto('/about');
+  const photo=page.locator('.p-about-grid img');
+  await photo.evaluate(img=>img.decode());
+  expect(await photo.evaluate(img=>new URL(img.currentSrc).pathname)).toBe('/cyber/aamir-hacker-640.webp');
+  expect(await photo.evaluate(img=>img.naturalWidth)).toBe(640);
+  for (const name of ['aamir-polo.webp','aamir-polo-640.webp']) {
+    expect((await request.get('/cyber/'+name)).status()).toBe(404);
+  }
+});
+
+test('portrait completes a single 3D turn before revealing the hero copy', async ({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/');
+  const intro=await page.locator('.p-portrait-turn').evaluate(el=>{
+    const animation=el.getAnimations().find(a=>a.animationName==='p-portrait-revolve');
+    const copy=document.querySelector('.p-hero-copy').getAnimations().find(a=>a.animationName==='p-intro-copy');
+    if (!animation || !copy) return null;
+    const frames=animation.effect.getKeyframes();
+    return {iterations:animation.effect.getTiming().iterations,duration:animation.effect.getTiming().duration,copyDelay:copy.effect.getTiming().delay,frames:frames.map(f=>f.transform)};
+  });
+  expect(intro).not.toBeNull();
+  expect(intro.iterations).toBe(1);
+  expect(intro.frames.at(-1)).toContain('rotateY(360deg)');
+  expect(intro.copyDelay).toBeGreaterThanOrEqual(intro.duration);
+  await expect(page.locator('.p-hero-copy')).toHaveCSS('opacity','1');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.reload();
+  await expect(page.locator('.p-portrait-turn')).toHaveCSS('animation-name','none');
+  await expect(page.locator('.p-hero-copy')).toHaveCSS('opacity','1');
+});

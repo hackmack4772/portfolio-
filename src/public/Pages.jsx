@@ -142,11 +142,20 @@ export function Home() {
       <section id="home" className="p-container p-hero">
         <figure className="p-hero-scene">
           <div className="p-lens">
-            <div className="p-dial" aria-hidden="true" />
-            <picture>
-              <source media="(max-width: 700px)" srcSet="/cyber/aamir-polo-640.webp" />
-              <img src="/cyber/aamir-polo.webp" width="1254" height="1254" alt={`Portrait of ${name}`} fetchPriority="high" />
-            </picture>
+            <div className="p-portrait-turn">
+              <div className="p-portrait-front">
+                <div className="p-dial" aria-hidden="true" />
+                <picture>
+                  <source media="(max-width: 700px)" srcSet="/cyber/aamir-hacker-640.webp" />
+                  <img src="/cyber/aamir-hacker.webp" width="1024" height="1024" alt={`Cyberpunk portrait of ${name}`} fetchPriority="high" />
+                </picture>
+              </div>
+              <div className="p-portrait-back" aria-hidden="true">
+                <span className="p-portrait-back-ring" />
+                <span className="p-portrait-back-mark">[ &gt;_ ]</span>
+                <span className="p-portrait-back-name">HACKMACK</span>
+              </div>
+            </div>
           </div>
           <HeroOrbit />
         </figure>
@@ -271,15 +280,11 @@ export function About() {
       />
       <div className="p-about-grid">
         <img
-          src={safeURL(about.photoURL) || "/cyber/aamir-polo-640.webp"}
+          src="/cyber/aamir-hacker-640.webp"
           alt={`Portrait of ${text(about.name, "Aamir Saleem Lone")}`}
-          width="1024"
-          height="1024"
+          width="640"
+          height="640"
           loading="lazy"
-          onError={(e) => {
-            if (!e.currentTarget.src.endsWith("/cyber/aamir-polo-640.webp"))
-              e.currentTarget.src = "/cyber/aamir-polo-640.webp";
-          }}
         />
         <div>
           <h2>My background</h2>

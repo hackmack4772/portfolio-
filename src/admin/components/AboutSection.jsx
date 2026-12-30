@@ -279,7 +279,7 @@ const AboutSection = () => {
 
             <div className="w-40 h-40 rounded-2xl border border-border-base/50 p-1 relative overflow-hidden bg-bg-sub/20 shadow-md">
               <img
-                src={imagePreview || aboutData.photoURL || '/avatar.jpeg'}
+                src={imagePreview || aboutData.photoURL || '/cyber/aamir-hacker-640.webp'}
                 alt="Profile Preview"
                 className="w-full h-full object-cover rounded-xl select-none"
               />

@@ -257,7 +257,7 @@ export const PROFILE = {
     name: "Aamir Saleem Lone",
     title: "Software Engineer",
     description: SUMMARY,
-    photoURL: "/avatar.jpeg",
+    photoURL: "/cyber/aamir-hacker-640.webp",
     experience: EXPERIENCE,
     education: EDUCATION,
   },
@@ -276,7 +276,7 @@ export const PROFILE = {
   home2: {
     heading: "My journey",
     introduction: SUMMARY,
-    imageUrl: "/avatar.jpeg",
+    imageUrl: "/cyber/workstation-960.webp",
   },
   skills: Object.entries(SKILL_GROUPS).flatMap(([category, names]) =>
     names.map((name) => ({ id: name, name, category })),

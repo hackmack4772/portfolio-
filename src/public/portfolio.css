@@ -1259,3 +1259,68 @@ html:has(.portfolio-public dialog[open]) {
   .p-hero-code pre {animation:none;}
   .p-hero-terminal-wrap[data-revealed] .p-hero-code pre {animation:p-code-in .7s steps(7,end) backwards;}
 }
+
+/* A single 3D turn of the portrait display, with an accessible static front. */
+.p-lens { perspective:1000px; }
+.p-portrait-turn {
+  position:absolute;inset:0;transform-style:preserve-3d;
+  transform:rotateY(0);
+}
+.p-portrait-front,.p-portrait-back {
+  position:absolute;inset:0;border-radius:50%;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+}
+.p-portrait-front { transform:translateZ(3px); }
+.p-portrait-back {
+  transform:rotateY(180deg) translateZ(3px);
+  display:grid;place-content:center;justify-items:center;gap:8px;
+  background:radial-gradient(circle at 50% 43%,#1b4151,#0a1522 67%,#0a1020 76%);
+  border:3px solid #68dce9;color:#81e7ee;
+  box-shadow:0 0 24px #6ad8e936,inset 0 0 36px #4bdce51a;
+}
+.p-portrait-back-ring {
+  position:absolute;inset:8%;border:1px solid #68dce988;border-radius:50%;
+  box-shadow:inset 0 0 0 12px #08141d, inset 0 0 0 13px #a9a1fc66;
+}
+.p-portrait-back-mark {
+  position:relative;font:700 clamp(2rem,5vw,3.7rem)/1 var(--p-mono);
+}
+.p-portrait-back-name {
+  position:relative;font:600 clamp(.72rem,1.45vw,1rem)/1.4 var(--p-mono);
+  letter-spacing:.17em;color:#c5d5e8;
+}
+@supports (transform-style:preserve-3d) {
+  @media (prefers-reduced-motion:no-preference) {
+    .p-hero {
+      --p-intro-duration:1.15s;
+      --p-intro-reveal:.44s;
+    }
+    html:not(:has(.p-section:target)) .p-portrait-turn {
+      animation:p-portrait-revolve var(--p-intro-duration) cubic-bezier(.55,.04,.3,1) both;
+    }
+    html:not(:has(.p-section:target)) .p-hero-copy {
+      animation:p-intro-copy var(--p-intro-reveal) var(--p-intro-duration) cubic-bezier(.18,.72,.24,1) backwards;
+    }
+    html:not(:has(.p-section:target)) .p-hero-terminal-wrap {
+      animation:p-intro-copy var(--p-intro-reveal) calc(var(--p-intro-duration) + .08s) ease-out backwards;
+    }
+    html:not(:has(.p-section:target)) .p-hero-code pre {
+      animation:p-code-in .6s calc(var(--p-intro-duration) + .23s) steps(7,end) backwards;
+    }
+    html:not(:has(.p-section:target)) .p-hero:focus-within :is(.p-portrait-turn,.p-hero-copy,.p-hero-terminal-wrap,.p-hero-code pre) {
+      animation:none;
+    }
+    @keyframes p-portrait-revolve {
+      0% {transform:rotateY(0deg) scale(.97)}
+      48% {transform:rotateY(180deg) scale(1)}
+      100% {transform:rotateY(360deg) scale(1)}
+    }
+    @keyframes p-intro-copy {
+      from {opacity:0;translate:0 14px}
+      to {opacity:1;translate:0 0}
+    }
+    @media (max-width:700px) {
+      .p-hero { --p-intro-duration:.85s; --p-intro-reveal:.35s; }
+    }
+  }
+}
