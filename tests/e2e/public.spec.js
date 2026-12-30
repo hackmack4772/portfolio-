@@ -152,9 +152,8 @@ for (const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,56
     await page.goto('/');
     const portrait=page.locator('.p-lens img');
     await portrait.evaluate(img=>img.decode());
-    await page.locator('.p-portrait-turn').evaluate(async el=>{ await Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))); });
-    expect(await portrait.evaluate(img=>img.naturalWidth)).toBe(width<=700?640:1024);
-    expect(await portrait.evaluate(img=>new URL(img.currentSrc).pathname)).toBe(width<=700?"/cyber/aamir-hacker-640.webp":"/cyber/aamir-hacker.webp");
+    expect(await portrait.evaluate(img=>img.naturalWidth)).toBe(412);
+    expect(await portrait.evaluate(img=>new URL(img.currentSrc).pathname)).toBe("/cyber/aamir-front.webp");
     const photo=await portrait.boundingBox();
     const terminal=await page.locator('.p-hero-code').boundingBox();
     const hero=await page.locator('.p-hero').boundingBox();
@@ -192,23 +191,52 @@ test('cyberpunk artwork is served on the About page and the plain portrait is re
   }
 });
 
-test('portrait completes a single 3D turn before revealing the hero copy', async ({page})=>{
-  await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.goto('/');
-  const intro=await page.locator('.p-portrait-turn').evaluate(el=>{
-    const animation=el.getAnimations().find(a=>a.animationName==='p-portrait-revolve');
-    const copy=document.querySelector('.p-hero-copy').getAnimations().find(a=>a.animationName==='p-intro-copy');
-    if (!animation || !copy) return null;
-    const frames=animation.effect.getKeyframes();
-    return {iterations:animation.effect.getTiming().iterations,duration:animation.effect.getTiming().duration,copyDelay:copy.effect.getTiming().delay,frames:frames.map(f=>f.transform)};
+
+for (const width of [390, 1440]) {
+  test(`upper body turns through both profiles and reverses on scroll at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width, height: 850});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.goto('/');
+    const lens = page.locator('.p-lens');
+    const canvas = lens.locator('canvas');
+    const range = Math.round(await lens.evaluate(el=>el.offsetWidth) * .49);
+    const height = await page.evaluate(()=>document.documentElement.scrollHeight);
+    await expect(page.locator('.p-hero-copy')).toHaveCSS('opacity','1');
+    // Compare the actual rendered pixels to the front, profiles and rear in the atlas.
+    const views = await page.evaluate(async ()=>{
+      const sheet = new Image();
+      sheet.src = '/cyber/aamir-360.webp';
+      await sheet.decode();
+      const sample = document.createElement('canvas');
+      sample.width = sample.height = 412;
+      const ctx = sample.getContext('2d');
+      return [0,1,2,3].map(row=>{
+        ctx.drawImage(sheet, 0, row*412, 412, 412, 0, 0, 412, 412);
+        return Array.from(ctx.getImageData(200,100,4,4).data);
+      });
+    });
+    expect(new Set(views.map(v=>JSON.stringify(v))).size).toBe(4);
+    const pixels = ()=>canvas.evaluate(el=>Array.from(el.getContext('2d').getImageData(200,100,4,4).data));
+    for (const quarter of [0,1,2,3,4,3,2,1,0]) {
+      await page.evaluate(y=>window.scrollTo(0,y), Math.round(range * quarter / 4));
+      await expect.poll(pixels,{intervals:[50,100]}).toEqual(views[quarter%4]);
+      const box = await lens.boundingBox();
+      if (width <= 700) expect(Math.abs(box.x + box.width/2 - width/2)).toBeLessThan(1);
+      expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBe(height);
+    }
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await expect.poll(pixels).toEqual(Array(64).fill(0));
+    await page.evaluate(()=>window.scrollTo(0,100));
+    await expect(lens).toHaveCSS('scale','none');
+    await expect(lens.locator('img')).toBeVisible();
   });
-  expect(intro).not.toBeNull();
-  expect(intro.iterations).toBe(1);
-  expect(intro.frames.at(-1)).toContain('rotateY(360deg)');
-  expect(intro.copyDelay).toBeGreaterThanOrEqual(intro.duration);
-  await expect(page.locator('.p-hero-copy')).toHaveCSS('opacity','1');
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await page.reload();
-  await expect(page.locator('.p-portrait-turn')).toHaveCSS('animation-name','none');
-  await expect(page.locator('.p-hero-copy')).toHaveCSS('opacity','1');
+}
+
+test('the hero remains readable when the angle sheet is unavailable',async({page})=>{
+  await page.route('**/aamir-360.webp',route=>route.abort());
+  await page.goto('/');
+  const poster = page.locator('.p-lens img');
+  await poster.evaluate(img=>img.decode());
+  await expect(poster).toBeVisible();
+  await expect(page.getByRole('link',{name:'Explore my work'})).toBeVisible();
 });

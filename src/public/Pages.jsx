@@ -142,19 +142,13 @@ export function Home() {
       <section id="home" className="p-container p-hero">
         <figure className="p-hero-scene">
           <div className="p-lens">
+            <div className="p-dial" aria-hidden="true">
+              <span className="p-dial-beacon" />
+            </div>
             <div className="p-portrait-turn">
-              <div className="p-portrait-front">
-                <div className="p-dial" aria-hidden="true" />
-                <picture>
-                  <source media="(max-width: 700px)" srcSet="/cyber/aamir-hacker-640.webp" />
-                  <img src="/cyber/aamir-hacker.webp" width="1024" height="1024" alt={`Cyberpunk portrait of ${name}`} fetchPriority="high" />
-                </picture>
-              </div>
-              <div className="p-portrait-back" aria-hidden="true">
-                <span className="p-portrait-back-ring" />
-                <span className="p-portrait-back-mark">[ &gt;_ ]</span>
-                <span className="p-portrait-back-name">HACKMACK</span>
-              </div>
+              <img src="/cyber/aamir-front.webp" width="412" height="412"
+                alt={`Cyberpunk portrait of ${name} in a black hoodie`} fetchPriority="high" />
+              <canvas width="412" height="412" aria-hidden="true" />
             </div>
           </div>
           <HeroOrbit />

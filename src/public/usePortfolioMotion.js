@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { mountPortraitMotion } from "./portraitMotion";
 
 const REVEALS = ".p-hero-terminal-wrap, .p-section-heading, .p-project, .p-skill-grid > .p-card, .p-timeline-entry, .p-education-grid > .p-card, .p-sci-frame, .p-callout, .p-about-grid";
 const INTERACTIVE = ".p-project, .p-skill-grid > .p-card, .p-education-grid > .p-card, .p-proof > div, .p-sci-frame, .p-hero";
@@ -15,6 +16,8 @@ export function usePortfolioMotion(mainRef, route) {
     function configure() {
       clean();
       if (reduced.matches) return;
+      const lens = main.querySelector(".p-lens");
+      const stopPortrait = lens && mountPortraitMotion(lens);
       const tracked = new WeakSet();
       const sampled = new WeakSet();
       const running = new Map();
@@ -121,6 +124,7 @@ export function usePortfolioMotion(mainRef, route) {
       window.addEventListener("scroll", leave, { passive: true });
       document.addEventListener("visibilitychange", visibility);
       clean = () => {
+        stopPortrait?.();
         observer?.disconnect();
         mutation?.disconnect();
         for (const animation of running.values()) animation.cancel();
