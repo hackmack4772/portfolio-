@@ -162,7 +162,7 @@ export function Home() {
           <p className="p-eyebrow p-role">
             <span className="p-dot" /> Software Engineer · Bengaluru, India
           </p>
-          <h1>{name}<span className="p-accent">.</span></h1>
+          <h1>{name.split(" ")[0]}<span className="p-surname">{name.slice(name.split(" ")[0].length)}</span><span className="p-accent">.</span></h1>
           <p className="p-hero-role">Backend &amp; Full-Stack Engineer</p>
           <p className="p-hero-description">
             I build reliable, scalable software — from enterprise APIs and

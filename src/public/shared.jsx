@@ -1,3 +1,4 @@
+import { OrbitMark } from "./OrbitMark";
 import { findStudy } from "./caseStudies";
 import { Link } from "react-router-dom";
 import {
@@ -62,6 +63,7 @@ export function SectionHeading({ title, description, eyebrow }) {
 export function PageHeading({ title, description, eyebrow }) {
   return (
     <div className="p-page-heading">
+      <OrbitMark chapter={eyebrow} />
       {eyebrow && <p className="p-eyebrow">{eyebrow}</p>}
       <h1>{title}</h1>
       {description && <p>{description}</p>}
@@ -141,7 +143,8 @@ export function ProjectCard({ project, onSelect, headingLevel = 3 }) {
   const study = findStudy(title);
   return (
     <article className="p-card p-project">
-      <p className="p-eyebrow">{text(project.category, "Engineering")}</p>
+      {study && <span className="p-case-badge">Case study</span>}
+      <p className="p-eyebrow p-project-label">{text(project.category, "Engineering")}</p>
       <Heading>{title}</Heading>
       <p>{study?.headline ?? plain(project.description)}</p>
       <ul className="p-tags">
@@ -156,7 +159,7 @@ export function ProjectCard({ project, onSelect, headingLevel = 3 }) {
         className="p-text-link"
         onClick={() => onSelect(project)}
       >
-        View details{study && " · Case study"} <span className="p-visually-hidden">for {title}</span>
+        View details{study && <span className="p-visually-hidden"> · Case study</span>} <span className="p-visually-hidden">for {title}</span>
         <ArrowRight size={16} />
       </button>
     </article>
