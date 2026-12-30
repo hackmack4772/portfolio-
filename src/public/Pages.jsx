@@ -12,6 +12,7 @@ import {
 import { usePortfolio } from "../Context/PortfolioDataContext";
 import { useExperience } from "./usePortfolioDate";
 import { HeroTerminal } from "./HeroTerminal";
+import { HeroOrbit } from "./HeroOrbit";
 import {
   Button,
   ResumeButton,
@@ -143,6 +144,7 @@ export function Home() {
             <source media="(max-width: 640px)" srcSet="/cyber/hero-mobile.webp" />
             <img src="/cyber/hero.webp" width="1024" height="1024" alt={`Original cyber-themed portrait of ${name}`} fetchPriority="high" />
           </picture>
+          <HeroOrbit />
         </figure>
         <div className="p-hero-copy">
           <p className="p-eyebrow p-role">

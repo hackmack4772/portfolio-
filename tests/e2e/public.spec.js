@@ -92,3 +92,55 @@ test('sci-fi artwork and console preserve accessibility and navigation', async (
   await input.fill('goto projects'); await input.press('Enter');
   await expect(page).toHaveURL(/\/projects$/);
 });
+
+test('motion is progressive, cursor responsive and accessible', async ({page}) => {
+  await page.setViewportSize({width:1440,height:900});
+  const errors=[];
+  const optional=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('request',request=>{if(/orbitScene-/.test(request.url())) optional.push(request.url());});
+  await page.goto('/');
+  await expect(page.locator('.p-orbit-slot')).toHaveAttribute('data-orbit','fallback');
+  expect(optional).toHaveLength(0);
+  await page.mouse.move(1050,260);
+  await expect(page.locator('.p-hero')).toHaveClass(/p-pointer-active/);
+  await expect.poll(()=>page.locator('.p-hero').evaluate(el=>el.style.getPropertyValue('--p-shift-x'))).not.toBe('');
+  const section=page.locator('#work .p-section-heading');
+  await section.scrollIntoViewIfNeeded();
+  await expect(section).toHaveAttribute('data-revealed','true');
+  const card=page.locator('.p-project').first();
+  await card.scrollIntoViewIfNeeded();
+  await card.hover();
+  await expect(card).toHaveClass(/p-pointer-active/);
+  await expect.poll(()=>card.evaluate(el=>el.style.getPropertyValue('--p-rx'))).not.toBe('');
+  await card.getByRole('button',{name:/View details/}).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(card.getByRole('button',{name:/View details/})).toBeFocused();
+  await page.getByRole('navigation',{name:'Primary',exact:true}).getByRole('link',{name:'About'}).click();
+  await expect(page.locator('.p-orbit-slot')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('reduced motion and small screens skip interactive WebGL', async ({page}) => {
+  const optional=[];
+  page.on('request',request=>{if(/orbitScene-/.test(request.url())) optional.push(request.url());});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/');
+  await page.mouse.move(1050,260);
+  await expect(page.locator('.p-hero')).not.toHaveClass(/p-pointer-active/);
+  await expect(page.locator('.p-orbit-slot')).toBeHidden();
+  const section=page.locator('#work .p-section-heading');
+  await section.scrollIntoViewIfNeeded();
+  await expect(section).toBeVisible();
+  await expect(section).not.toHaveAttribute('data-revealed','true');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.setViewportSize({width:390,height:844});
+  await page.reload();
+  await expect(page.locator('.p-orbit-slot')).toBeHidden();
+  await page.mouse.move(200,250);
+  await expect(page.locator('.p-hero-scene img')).toBeVisible();
+  expect(optional).toHaveLength(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

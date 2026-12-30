@@ -1,0 +1,138 @@
+import { useEffect } from "react";
+
+const REVEALS = ".p-section-heading, .p-project, .p-skill-grid > .p-card, .p-timeline-entry, .p-education-grid > .p-card, .p-sci-frame, .p-callout, .p-about-grid";
+const INTERACTIVE = ".p-project, .p-skill-grid > .p-card, .p-education-grid > .p-card, .p-proof > div, .p-sci-frame, .p-hero";
+const clamp = (n) => Math.min(1, Math.max(-1, n));
+
+// Progressive enhancement: all content is visible without JS, WebGL or animation.
+export function usePortfolioMotion(mainRef, route) {
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const pointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    let clean = () => {};
+    function configure() {
+      clean();
+      if (reduced.matches) return;
+      const tracked = new WeakSet();
+      const sampled = new WeakSet();
+      const running = new Map();
+      let observer;
+      let mutation;
+      let active = null;
+      let frame = 0;
+      let x = 0, y = 0;
+      // Reveal only content initially below the fold; do not hide LCP or keyboard targets.
+      if ("IntersectionObserver" in window && Element.prototype.animate) {
+        observer = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            const item = entry.target;
+            const initialSample = !sampled.has(item);
+            sampled.add(item);
+            if (!entry.isIntersecting) continue;
+            observer.unobserve(item);
+            // First samples describe the already-visible content, without a forced layout read.
+            if (initialSample) continue;
+            item.dataset.revealed = "true";
+            if (item.contains(document.activeElement)) continue;
+            const siblings = item.parentElement?.children;
+            const order = siblings ? Array.prototype.indexOf.call(siblings, item) : 0;
+            const delay = Math.min(Math.max(0, order) * 45, 135);
+            const animation = item.animate(
+              [{ opacity: 0.72, translate: "0 17px" }, { opacity: 1, translate: "0 0" }],
+              { duration: 460, delay, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" },
+            );
+            running.set(item, animation);
+            animation.onfinish = animation.oncancel = () => running.delete(item);
+          }
+        }, { threshold: 0.12 });
+        const track = (item) => {
+          if (tracked.has(item)) return;
+          tracked.add(item);
+          observer.observe(item);
+        };
+        const scan = (node) => {
+          if (node.matches?.(REVEALS)) track(node);
+          for (const item of node.querySelectorAll?.(REVEALS) || []) track(item);
+        };
+        scan(main);
+        // Filter results and CMS updates may mount new cards; only scan added subtrees.
+        mutation = new MutationObserver((records) => {
+          for (const record of records) for (const node of record.addedNodes) {
+            if (node.nodeType === Node.ELEMENT_NODE) scan(node);
+          }
+        });
+        mutation.observe(main, { childList: true, subtree: true });
+      }
+      const focus = (event) => {
+        for (const [item, animation] of running) {
+          if (item.contains(event.target)) animation.cancel();
+        }
+      };
+      function reset() {
+        if (!active) return;
+        active.classList.remove("p-pointer-active");
+        for (const prop of ["--p-mx", "--p-my", "--p-rx", "--p-ry", "--p-shift-x", "--p-shift-y"]) active.style.removeProperty(prop);
+        active = null;
+      }
+      const paint = () => {
+        frame = 0;
+        if (!active || !active.isConnected) { reset(); return; }
+        const rect = active.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dx = clamp(((x - rect.left) / rect.width) * 2 - 1);
+        const dy = clamp(((y - rect.top) / rect.height) * 2 - 1);
+        active.style.setProperty("--p-mx", `${(dx + 1) * 50}%`);
+        active.style.setProperty("--p-my", `${(dy + 1) * 50}%`);
+        active.style.setProperty("--p-rx", `${-dy * 2.5}deg`);
+        active.style.setProperty("--p-ry", `${dx * 2.5}deg`);
+        active.style.setProperty("--p-shift-x", `${dx * -7}px`);
+        active.style.setProperty("--p-shift-y", `${dy * -5}px`);
+        active.classList.add("p-pointer-active");
+      };
+      const move = (event) => {
+        if (event.pointerType !== "mouse" || !pointer.matches) return;
+        const next = event.target.closest?.(INTERACTIVE);
+        if (active !== next) {
+          reset();
+          active = next || null;
+        }
+        if (!active) return;
+        x = event.clientX;
+        y = event.clientY;
+        if (!frame) frame = requestAnimationFrame(paint);
+      };
+      const leave = () => {
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+        reset();
+      };
+      const visibility = () => { if (document.hidden) leave(); };
+      main.addEventListener("focusin", focus);
+      main.addEventListener("pointermove", move, { passive: true });
+      main.addEventListener("pointerleave", leave, { passive: true });
+      window.addEventListener("scroll", leave, { passive: true });
+      document.addEventListener("visibilitychange", visibility);
+      clean = () => {
+        observer?.disconnect();
+        mutation?.disconnect();
+        for (const animation of running.values()) animation.cancel();
+        main.removeEventListener("focusin", focus);
+        main.removeEventListener("pointermove", move);
+        main.removeEventListener("pointerleave", leave);
+        window.removeEventListener("scroll", leave);
+        document.removeEventListener("visibilitychange", visibility);
+        leave();
+      };
+    }
+    configure();
+    reduced.addEventListener("change", configure);
+    pointer.addEventListener("change", configure);
+    return () => {
+      clean();
+      reduced.removeEventListener("change", configure);
+      pointer.removeEventListener("change", configure);
+    };
+  }, [mainRef, route]);
+}

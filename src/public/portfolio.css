@@ -1086,3 +1086,79 @@ html:has(.portfolio-public dialog[open]) {
  }
  @keyframes portrait-scan { 0% {opacity:0;transform:translateY(0)} 15% {opacity:.65} 85% {opacity:.45} 100% {opacity:0;transform:translateY(260px)} }
 }
+
+/* Motion system: small transforms and reveal-on-entry, never hiding initial content. */
+.p-orbit-slot { display:none; }
+@media (min-width:1000px) {
+  .p-orbit-slot {
+    display:block; position:absolute; z-index:2; inset:18px 16px auto auto;
+    width:clamp(154px,22vw,258px); aspect-ratio:1; pointer-events:none;
+    opacity:.74; isolation:isolate;
+  }
+  .p-orbit-fallback, .p-orbit-canvas {
+    position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
+  }
+  .p-orbit-fallback {
+    display:grid; place-items:center;
+    transform:perspective(500px) rotateX(var(--p-rx, 0deg)) rotateY(var(--p-ry, 0deg));
+    transition:transform .35s ease;
+  }
+  .p-orbit-fallback i {
+    position:absolute; width:74%; height:74%; border:1px solid #80e9f9a0;
+    border-radius:50%; transform:rotate(-24deg) scaleY(.56);
+  }
+  .p-orbit-fallback i:nth-child(2) { transform:rotate(37deg) scaleY(.45); border-color:#b4a1ffa0; }
+  .p-orbit-fallback i:nth-child(3) { transform:rotate(86deg) scaleY(.43); border-color:#8ee9f799; }
+  .p-orbit-fallback b { width:26%; aspect-ratio:1; border:1px solid #8eedefaa; transform:rotate(45deg); }
+  .p-orbit-slot[data-orbit="webgl"] .p-orbit-fallback { visibility:hidden; }
+  .p-orbit-slot[data-orbit="fallback"] .p-orbit-canvas { visibility:hidden; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .p-button { transition:background-color .18s,color .18s,border-color .18s,transform .18s,box-shadow .18s; }
+  .p-button svg,.p-text-link svg,.p-socials a svg:last-child { transition:transform .2s ease; }
+  .p-button:hover svg:last-child,.p-text-link:hover svg { transform:translateX(3px); }
+  .p-button:active { transform:translateY(1px); }
+  .p-text-link:focus-visible svg { transform:translateX(3px); }
+  .p-hero-scene img { transition:transform .45s cubic-bezier(.2,.7,.2,1); }
+  .p-hero-terminal-wrap { transition:transform .46s cubic-bezier(.2,.7,.2,1); }
+  .p-sci-frame img { transition:transform .45s ease; }
+  @supports (animation-timeline:scroll(root block)) {
+    .p-header::after {
+      content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;
+      background:var(--p-accent);transform:scaleX(0);transform-origin:left;
+      animation:portfolio-scroll-progress linear both;animation-timeline:scroll(root block);
+      pointer-events:none;
+    }
+    @keyframes portfolio-scroll-progress { to { transform:scaleX(1); } }
+  }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .p-hero.p-pointer-active .p-hero-scene img {
+    transform:scale(1.032) translate(var(--p-shift-x,0px),var(--p-shift-y,0px));
+  }
+  .p-hero.p-pointer-active .p-hero-terminal-wrap {
+    transform:translate(calc(var(--p-shift-x,0px) * -.55),calc(var(--p-shift-y,0px) * -.55));
+  }
+  .p-project,.p-skill-grid > .p-card,.p-education-grid > .p-card,.p-proof>div {
+    isolation:isolate; transition:transform .22s ease-out,border-color .22s ease,box-shadow .22s ease;
+  }
+  :is(.p-project,.p-skill-grid > .p-card,.p-education-grid > .p-card,.p-proof>div)::after {
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    z-index:-1;opacity:0;transition:opacity .22s ease;
+    background:radial-gradient(180px circle at var(--p-mx,50%) var(--p-my,50%), #5bdce919, transparent 80%);
+  }
+  :is(.p-project,.p-skill-grid > .p-card,.p-education-grid > .p-card).p-pointer-active {
+    transform:perspective(1100px) translateY(-3px) rotateX(var(--p-rx,0deg)) rotateY(var(--p-ry,0deg));
+    border-color:var(--p-accent);box-shadow:0 10px 28px #040b1822;
+  }
+  :is(.p-project,.p-skill-grid > .p-card,.p-education-grid > .p-card,.p-proof>div).p-pointer-active::after { opacity:1; }
+  .p-sci-frame.p-pointer-active img { transform:scale(1.045); }
+  .p-button:hover { transform:translateY(-2px);box-shadow:0 5px 20px #66e3ef22; }
+  .p-button:active { transform:translateY(1px); }
+  .p-desktop-nav a:hover { border-bottom-color:var(--p-accent); }
+  .p-icon:hover { box-shadow:0 0 12px #66e3ef16; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .p-orbit-slot { display:none; }
+  .p-pointer-active { transform:none!important; }
+}

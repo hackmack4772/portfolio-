@@ -4,6 +4,7 @@ import { Moon, Sun, Menu, X, Terminal as TerminalIcon } from "lucide-react";
 import { useDarkMode } from "../Context/DarkModeContext";
 import { SocialLinks } from "./shared";
 import { useCurrentYear } from "./usePortfolioDate";
+import { usePortfolioMotion } from "./usePortfolioMotion";
 import { META, SITE } from "../data/metadata";
 const PortfolioTerminal = lazy(() => import("./Terminal"));
 const links = [
@@ -148,6 +149,7 @@ export function PublicLayout() {
     if (!initial.current) main.current?.focus({ preventScroll: true });
     initial.current = false;
   }, [location.pathname]);
+  usePortfolioMotion(main, location.pathname);
   return (
     <div className="portfolio-public">
       <a className="p-skip" href="#main-content">

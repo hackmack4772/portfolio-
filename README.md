@@ -15,6 +15,10 @@ React 19, Vite and statically pre-rendered route HTML, hydrated by React. The pu
 
 GitHub Actions reruns these quality gates on main. The public suite tests the built site using a static server with explicit route handling. Use an actual Vercel preview/production URL to validate deployed status and headers.
 
+## Optional motion and 3D
+
+Public layout motion is progressively enhanced by `src/public/usePortfolioMotion.js`: one-time viewport entry reveals, bounded pointer-based card tilt and hero parallax. The original cyber artwork and all content render without JavaScript motion. The homepage's Three.js orbital scene is a separate, interaction-loaded chunk (`HeroOrbit.jsx` / `orbitScene.js`), and is gated to desktop fine pointers with reduced motion and data saving disabled. Machines without suitable WebGL receive a CSS fallback. The canvas renders on demand and disposes all GPU objects on route/media changes; it is not a continuous full-screen render loop.
+
 ## Deployment
 
 `dist/` is intentionally tracked: the existing Vercel project uses dist as its root directory. Always run the build before committing. The output includes the generated HTML, current assets and Vercel routing configuration. The broad SPA catch-all is removed so unmatched URLs can serve the static 404 with HTTP 404. Validate live Home, About, Projects, Résumé, Education, Contact, Admin, unknown URL and asset URLs after deployment. Public route metadata and the 1200×630 social-preview PNG are built into the HTML.
