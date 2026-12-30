@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const REVEALS = ".p-section-heading, .p-project, .p-skill-grid > .p-card, .p-timeline-entry, .p-education-grid > .p-card, .p-sci-frame, .p-callout, .p-about-grid";
+const REVEALS = ".p-hero-terminal-wrap, .p-section-heading, .p-project, .p-skill-grid > .p-card, .p-timeline-entry, .p-education-grid > .p-card, .p-sci-frame, .p-callout, .p-about-grid";
 const INTERACTIVE = ".p-project, .p-skill-grid > .p-card, .p-education-grid > .p-card, .p-proof > div, .p-sci-frame, .p-hero";
 const clamp = (n) => Math.min(1, Math.max(-1, n));
 
@@ -30,7 +30,7 @@ export function usePortfolioMotion(mainRef, route) {
             const item = entry.target;
             const initialSample = !sampled.has(item);
             sampled.add(item);
-            if (!entry.isIntersecting) continue;
+            if (!entry.isIntersecting || entry.intersectionRatio < 0.1) continue;
             observer.unobserve(item);
             // First samples describe the already-visible content, without a forced layout read.
             if (initialSample) continue;
@@ -38,10 +38,12 @@ export function usePortfolioMotion(mainRef, route) {
             if (item.contains(document.activeElement)) continue;
             const siblings = item.parentElement?.children;
             const order = siblings ? Array.prototype.indexOf.call(siblings, item) : 0;
-            const delay = Math.min(Math.max(0, order) * 45, 135);
+            const card = item.classList.contains("p-card");
+            const delay = card ? (order % 3) * 72 : 0;
+            const entryOffset = item.classList.contains("p-timeline-entry") ? "-14px 0" : "0 24px";
             const animation = item.animate(
-              [{ opacity: 0.72, translate: "0 17px" }, { opacity: 1, translate: "0 0" }],
-              { duration: 460, delay, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" },
+              [{ opacity: 0.52, translate: entryOffset }, { opacity: 1, translate: "0 0" }],
+              { duration: 580, delay, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" },
             );
             running.set(item, animation);
             animation.onfinish = animation.oncancel = () => running.delete(item);
@@ -72,6 +74,7 @@ export function usePortfolioMotion(mainRef, route) {
       };
       function reset() {
         if (!active) return;
+        if (active.classList.contains("p-hero")) active.dispatchEvent(new CustomEvent("portfolio:point", { detail: null }));
         active.classList.remove("p-pointer-active");
         for (const prop of ["--p-mx", "--p-my", "--p-rx", "--p-ry", "--p-shift-x", "--p-shift-y"]) active.style.removeProperty(prop);
         active = null;
@@ -90,6 +93,9 @@ export function usePortfolioMotion(mainRef, route) {
         active.style.setProperty("--p-shift-x", `${dx * -7}px`);
         active.style.setProperty("--p-shift-y", `${dy * -5}px`);
         active.classList.add("p-pointer-active");
+        if (active.classList.contains("p-hero")) {
+          active.dispatchEvent(new CustomEvent("portfolio:point", { detail: [dx, dy] }));
+        }
       };
       const move = (event) => {
         if (event.pointerType !== "mouse" || !pointer.matches) return;

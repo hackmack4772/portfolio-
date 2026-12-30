@@ -144,3 +144,37 @@ test('reduced motion and small screens skip interactive WebGL', async ({page}) =
   expect(optional).toHaveLength(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+for (const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,568]]) {
+  test(`portrait framing and chapter navigation at ${width}px`,async({page})=>{
+    await page.setViewportSize({width,height});
+    await page.addInitScript(()=>localStorage.setItem('theme','dark'));
+    await page.goto('/');
+    const portrait=page.locator('.p-lens img');
+    await portrait.evaluate(img=>img.decode());
+    expect(await portrait.evaluate(img=>img.naturalWidth)).toBe(width<=700?640:1254);
+    const photo=await portrait.boundingBox();
+    const terminal=await page.locator('.p-hero-code').boundingBox();
+    const hero=await page.locator('.p-hero').boundingBox();
+    expect(Math.abs(photo.width-photo.height)).toBeLessThan(2);
+    expect(photo.y).toBeGreaterThanOrEqual(hero.y);
+    expect(photo.y+photo.height*.71).toBeLessThan(terminal.y);
+    if (process.env.PORTFOLIO_PREVIEW) await page.screenshot({path:`../audit-evidence/check-${width}.png`});
+    const nav=page.getByRole('navigation',{name:'On this page'});
+    const link=nav.getByRole('link',{name:'Experience'});
+    await link.click();
+    await expect(page).toHaveURL(/#experience$/);
+    await expect(link).toHaveAttribute('aria-current','location');
+    await expect.poll(async()=>Math.round((await page.locator('#experience').boundingBox()).y)).toBeLessThan(165);
+    await expect(page.locator('#experience h2')).toBeInViewport();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await nav.getByRole('link',{name:'Story'}).click();
+    await expect(page.locator('#journey h2')).toBeInViewport();
+    await expect(nav.getByRole('link',{name:'Story'})).toHaveAttribute('aria-current','location');
+    await page.reload();
+    await expect(page.locator('#journey h2')).toBeInViewport();
+    await expect(nav.getByRole('link',{name:'Story'})).toHaveAttribute('aria-current','location');
+    if (process.env.PORTFOLIO_PREVIEW) await page.screenshot({path:`../audit-evidence/story-${width}.png`});
+  });
+}

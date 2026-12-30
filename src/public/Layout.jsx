@@ -145,7 +145,9 @@ export function PublicLayout() {
   const main = useRef(null);
   const initial = useRef(true);
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const anchor = document.getElementById(window.location.hash.slice(1));
+    if (anchor) anchor.scrollIntoView({ behavior: "instant" });
+    else window.scrollTo(0, 0);
     if (!initial.current) main.current?.focus({ preventScroll: true });
     initial.current = false;
   }, [location.pathname]);

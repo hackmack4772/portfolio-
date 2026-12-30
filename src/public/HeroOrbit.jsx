@@ -45,9 +45,11 @@ export function HeroOrbit() {
         }
       };
       function move(e) {
-        if (e.pointerType !== "mouse") return;
-        const rect = hero.getBoundingClientRect();
-        point = [Math.min(1, Math.max(-1, (e.clientX - rect.left) / rect.width * 2 - 1)), Math.min(1, Math.max(-1, (e.clientY - rect.top) / rect.height * 2 - 1))];
+        point = e.detail;
+        if (!point) {
+          scene?.point(0, 0);
+          return;
+        }
         if (scene) scene.point(...point);
         else if (!loading) {
           loading = true;
@@ -55,15 +57,9 @@ export function HeroOrbit() {
           idle = "requestIdleCallback" in window ? requestIdleCallback(load, { timeout: 1200 }) : setTimeout(load, 150);
         }
       }
-      function leave() {
-        point = null;
-        scene?.point(0, 0);
-      }
-      hero.addEventListener("pointermove", move, { passive: true });
-      hero.addEventListener("pointerleave", leave, { passive: true });
+      hero.addEventListener("portfolio:point", move);
       stop = () => {
-        hero.removeEventListener("pointermove", move);
-        hero.removeEventListener("pointerleave", leave);
+        hero.removeEventListener("portfolio:point", move);
         if (idle !== null) {
           if ("cancelIdleCallback" in window) cancelIdleCallback(idle);
           else clearTimeout(idle);

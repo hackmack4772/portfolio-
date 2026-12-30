@@ -13,6 +13,7 @@ import { usePortfolio } from "../Context/PortfolioDataContext";
 import { useExperience } from "./usePortfolioDate";
 import { HeroTerminal } from "./HeroTerminal";
 import { HeroOrbit } from "./HeroOrbit";
+import { Chapters } from "./Chapters";
 import {
   Button,
   ResumeButton,
@@ -140,10 +141,13 @@ export function Home() {
     <>
       <section id="home" className="p-container p-hero">
         <figure className="p-hero-scene">
-          <picture>
-            <source media="(max-width: 640px)" srcSet="/cyber/hero-mobile.webp" />
-            <img src="/cyber/hero.webp" width="1024" height="1024" alt={`Original cyber-themed portrait of ${name}`} fetchPriority="high" />
-          </picture>
+          <div className="p-lens">
+            <div className="p-dial" aria-hidden="true" />
+            <picture>
+              <source media="(max-width: 700px)" srcSet="/cyber/aamir-polo-640.webp" />
+              <img src="/cyber/aamir-polo.webp" width="1254" height="1254" alt={`Portrait of ${name}`} fetchPriority="high" />
+            </picture>
+          </div>
           <HeroOrbit />
         </figure>
         <div className="p-hero-copy">
@@ -193,6 +197,7 @@ export function Home() {
           </div>
         </div>
       </div>
+      <Chapters />
       <section id="work" className="p-container p-section">
         <div className="p-section-top">
           <SectionHeading
@@ -215,7 +220,7 @@ export function Home() {
       </section>
       <section id="journey" className="p-container p-section p-journey">
         <figure className="p-sci-frame">
-          <img src="/cyber/developer.webp" width="1024" height="1024" alt="Original developer artwork at a workstation with a futuristic interface" loading="lazy" decoding="async"/>
+          <img src="/cyber/workstation-960.webp" srcSet="/cyber/workstation-600.webp 600w, /cyber/workstation-960.webp 960w" sizes="(max-width: 700px) 95vw, (max-width: 1288px) 35vw, 420px" width="960" height="640" alt="Illustration of Aamir working at a monitor" loading="lazy" decoding="async"/>
         </figure>
         <div>
           <SectionHeading eyebrow="My journey" title="Behind the systems." />
@@ -266,14 +271,14 @@ export function About() {
       />
       <div className="p-about-grid">
         <img
-          src={safeURL(about.photoURL) || "/cyber/avatar.webp"}
-          alt="Original cyber-themed portrait of Aamir Saleem Lone"
+          src={safeURL(about.photoURL) || "/cyber/aamir-polo-640.webp"}
+          alt={`Portrait of ${text(about.name, "Aamir Saleem Lone")}`}
           width="1024"
           height="1024"
           loading="lazy"
           onError={(e) => {
-            if (!e.currentTarget.src.endsWith("/avatar.jpeg"))
-              e.currentTarget.src = "/avatar.jpeg";
+            if (!e.currentTarget.src.endsWith("/cyber/aamir-polo-640.webp"))
+              e.currentTarget.src = "/cyber/aamir-polo-640.webp";
           }}
         />
         <div>

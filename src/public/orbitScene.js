@@ -48,11 +48,15 @@ export function mountOrbit(host, canvas, context) {
   let targetX = 0.22, targetY = -0.24, frame = 0;
   let visible = true, disposed = false, lost = false;
   group.rotation.set(targetX, targetY, 0.05);
-  function draw() {
+  let previousTime = 0;
+  function draw(time) {
     frame = 0;
     if (disposed || lost || !visible || document.hidden) return;
-    group.rotation.x += (targetX - group.rotation.x) * 0.10;
-    group.rotation.y += (targetY - group.rotation.y) * 0.10;
+    const delta = previousTime ? Math.min(time - previousTime, 48) : 16;
+    previousTime = time;
+    const ease = 1 - Math.exp(-delta / 120);
+    group.rotation.x += (targetX - group.rotation.x) * ease;
+    group.rotation.y += (targetY - group.rotation.y) * ease;
     core.rotation.y = group.rotation.y * 0.65;
     core.rotation.z = -group.rotation.x * 0.75;
     renderer.render(scene, camera);
