@@ -1174,7 +1174,7 @@ html:has(.portfolio-public dialog[open]) {
 }
 .p-chapter-inner { display:flex;justify-content:center; }
 .p-chapter-links {
-  position:relative;width:min(100%,680px);display:grid;grid-template-columns:repeat(5,1fr);
+  position:relative;width:min(100%,680px);display:grid;grid-template-columns:repeat(6,1fr);
 }
 .p-chapter-links a {
   position:relative;z-index:1;min-height:48px;display:grid;place-items:center;
@@ -1183,7 +1183,7 @@ html:has(.portfolio-public dialog[open]) {
 .p-chapter-links a:focus-visible { outline-offset:-4px; }
 .p-chapter-links a:is(:hover,[aria-current]) { color:var(--p-accent); }
 .p-chapter-links::before {
-  content:"";pointer-events:none;position:absolute;inset:0 auto 0 0;width:20%;
+  content:"";pointer-events:none;position:absolute;inset:0 auto 0 0;width:calc(100% / 6);
   background:linear-gradient(transparent, color-mix(in srgb,var(--p-accent) 10%,transparent));
   border-bottom:2px solid var(--p-accent);transform:translateX(calc(var(--chapter) * 100%));
 }
@@ -1215,7 +1215,7 @@ html:has(.portfolio-public dialog[open]) {
 }
 @media (max-width:600px) {
   .p-chapter-inner { width:100%; }
-  .p-chapter-links { grid-template-columns: .8fr .84fr 1.41fr .9fr 1fr; }
+  .p-chapter-links { grid-template-columns: .8fr .62fr .84fr 1.48fr .9fr 1.08fr; }
   .p-chapter-links a {font:600 clamp(.65rem,2.84vw,.79rem)/1.2 system-ui,sans-serif;min-height:44px;}
   .p-chapter-links::before {display:none;}
   .p-chapter-links a[aria-current] {box-shadow:inset 0 -2px var(--p-accent);}
@@ -1283,4 +1283,46 @@ html:has(.portfolio-public dialog[open]) {
   .p-hero-copy {animation:p-intro-copy .5s cubic-bezier(.18,.72,.24,1) backwards;}
   .p-hero-terminal-wrap {animation:p-intro-copy .5s .1s ease-out backwards;}
   @keyframes p-intro-copy {from {opacity:.72;translate:0 10px}}
+}
+
+/* The lab uses the same trace and controls in both themes. */
+.p-lab { background:var(--p-surface);border:1px solid var(--p-border);border-radius:10px; }
+.p-switch {display:flex;flex-wrap:wrap;gap:4px;}
+.p-switch button {
+  color:var(--p-muted);background:transparent;border:1px solid transparent;border-radius:6px;
+  font:600 .86rem var(--p-mono);padding:6px 12px;min-height:44px;
+}
+.p-switch button:hover {color:var(--p-accent);}
+.p-switch button[aria-pressed=true] {
+  border-color:var(--p-accent);color:var(--p-accent);background:color-mix(in srgb,var(--p-accent) 7%,transparent);
+}
+.p-lab > .p-switch {padding:12px;border-bottom:1px solid var(--p-border);}
+.p-lab-body {display:grid;grid-template-columns:1.15fr 1fr;}
+.p-lab-body > div {padding:clamp(18px,3vw,38px);min-width:0;}
+.p-lab-body h3 {font-size:clamp(1.2rem,2vw,1.6rem);max-width:26ch;}
+.p-flow {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:30px 0 0;padding:0;list-style:none;}
+.p-flow li {
+  position:relative;display:flex;align-items:center;flex-direction:column;text-align:center;gap:10px;
+  font:600 .8rem/1.4 var(--p-mono);color:var(--p-muted);
+}
+.p-flow li + li::before {
+  content:"";position:absolute;top:24px;right:calc(50% + 26px);width:calc(100% - 52px);
+  border-top:1px dashed var(--p-border);
+}
+.p-flow svg {box-sizing:content-box;padding:12px;border:1px solid var(--p-border);border-radius:50%;background:var(--p-nav);}
+.p-flow [aria-current] {color:var(--p-accent);}
+.p-flow [aria-current] svg {border-color:currentColor;box-shadow:0 0 0 5px color-mix(in srgb,currentColor 9%,transparent);}
+@media (prefers-reduced-motion:no-preference) {
+  .p-flow [aria-current] svg {animation:p-signal .45s ease-out;}
+  @keyframes p-signal {from {transform:scale(.88);opacity:.6;}}
+}
+.p-trace {display:flex;flex-direction:column;justify-content:space-between;gap:18px;background:var(--p-nav);border-radius:0 0 9px 0;}
+.p-trace strong {color:var(--p-violet);font:600 1rem var(--p-mono);}
+.p-trace p {margin-top:8px;}
+.p-lab-actions {display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:var(--p-muted);font: .85rem var(--p-mono);}
+@media(max-width:760px) {
+  .p-lab-body {grid-template-columns:1fr;}
+  .p-trace {border-radius:0 0 9px 9px;}
+  .p-switch button {flex:1;padding-inline:4px;font-size:.77rem;}
+  .p-flow li {font-size:.73rem;}
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 const chapters = [
   ["work", "Work"],
+  ["lab", "Lab"],
   ["journey", "Story"],
   ["experience", "Experience"],
   ["stack", "Skills"],

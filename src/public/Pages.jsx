@@ -1,3 +1,4 @@
+import { EngineeringLab } from "./EngineeringLab";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -221,6 +222,7 @@ export function Home() {
           </p>
         )}
       </section>
+      <EngineeringLab />
       <section id="journey" className="p-container p-section p-journey">
         <figure className="p-sci-frame">
           <img src="/cyber/workstation-960.webp" srcSet="/cyber/workstation-600.webp 600w, /cyber/workstation-960.webp 960w" sizes="(max-width: 700px) 95vw, (max-width: 1288px) 35vw, 420px" width="960" height="640" alt="Illustration of Aamir working at a monitor" loading="lazy" decoding="async"/>
