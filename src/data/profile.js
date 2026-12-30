@@ -107,6 +107,7 @@ export const SKILL_GROUPS = {
   ],
   "Security & Real-Time": [
     "RBAC",
+    "Keycloak",
     "JWT",
     "WebRTC",
     "Socket.IO",
@@ -140,6 +141,10 @@ export const PROJECTS = [
       "automated authorization-validation harness.",
     technologies: [
       "Node.js",
+      "React.js",
+      "TypeScript",
+      "Keycloak",
+      "Docker",
       "FeathersJS",
       "GraphQL",
       "PostgreSQL",
@@ -194,6 +199,15 @@ export const PROJECTS = [
     githubUrl: "",
     demoUrl: "",
     imageUrl: "",
+  },
+  {
+    id: "React 19 enterprise migration",
+    title: "Enterprise PWA migration",
+    category: "web",
+    date: "2026-05-01",
+    description: "In April and May 2026, I moved a progressive web app from Create React App to React 19 and Vite. I consolidated shared styles and tuned the bundle across 50–100 screens.",
+    technologies: ["React.js", "TypeScript", "Vite"],
+    githubUrl: "", demoUrl: "", imageUrl: "",
   },
   {
     id: "Rive Streaming Platform",

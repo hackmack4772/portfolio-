@@ -80,3 +80,17 @@ test.describe("touch scrolling", () => {
     }
   });
 });
+
+test("recognition, course certificates and project history", async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  for(const route of ["/","/about","/resume","/education","/projects"]){
+    await page.goto(route);
+    if(["/","/about","/resume"].includes(route)){
+      await expect(page.locator(".p-recognition")).toContainText("Unit Leader’s Discretionary Award");
+      await expect(page.locator(".p-recognition a")).toHaveAttribute("href",/linkedin.com\/in\/aamir-saleem-lone/);
+    }
+    if(["/resume","/education"].includes(route)) await expect(page.locator(".p-credentials").first().locator("dt")).toHaveCount(6);
+    if(route==="/projects") await expect(page.getByText("Enterprise PWA migration",{exact:true})).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  }
+});

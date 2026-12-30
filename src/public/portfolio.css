@@ -1364,3 +1364,15 @@ html:has(.portfolio-public dialog[open]) {
   .p-hero .p-lens {inset-inline:0;margin-inline:auto;translate:none;}
   .p-hero.p-pointer-active .p-lens {translate:none;}
 }
+
+.p-recognition {display:flex;align-items:center;gap:20px;background:var(--p-surface);border:1px solid var(--p-border);border-radius:10px;padding:22px;margin:0 0 24px;}
+.p-recognition svg {color:var(--p-accent);}
+.p-recognition h3 + p {margin-top:8px;max-width:60ch;}
+.p-recognition .p-text-link {margin-left:auto;flex-shrink:0;}
+.p-credentials {margin:0;}
+.p-credentials div {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px;padding:14px 0;border-top:1px solid var(--p-border);}
+.p-credentials dd {margin:0;color:var(--p-muted);font: .91rem/1.5 var(--p-mono);}
+@media(max-width:700px){
+  .p-recognition {flex-direction:column;align-items:start;gap:12px;padding:18px;}
+  .p-recognition .p-text-link {margin-left:0;}
+}

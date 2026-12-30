@@ -1,3 +1,4 @@
+import { Credentials, Recognition } from "./Recognition";
 import { findStudy } from "./caseStudies";
 import { CaseStudy } from "./CaseStudy";
 import { EngineeringLab } from "./EngineeringLab";
@@ -232,15 +233,16 @@ export function Home() {
         </figure>
         <div>
           <SectionHeading eyebrow="My journey" title="Behind the systems." />
-          <p>{plain(about.description).replace(/^Software Engineer with (?:nearly )?\d+\+? years/, `Software Engineer with ${displayYears} years`)}</p>
+          <p>{plain(about.description).replace(/^Software Engineer with (?:nearly )?\d+\+? years/, `Software Engineer with ${displayYears} years of full-time experience`)}</p>
           <Link to="/about" className="p-text-link">Read my story <ArrowRight size={17}/></Link>
         </div>
       </section>
       <section id="experience" className="p-container p-section">
         <SectionHeading
           title="Engineering experience"
-          description="Technical ownership, delivery and production support."
+          description="I started as an intern in September 2022 and moved into full-time engineering in January 2023."
         />
+        <Recognition compact />
         <ExperienceList />
       </section>
       <section id="stack" className="p-container p-section">
@@ -290,7 +292,7 @@ export function About() {
           <p>
             {plain(about.description).replace(
               /^Software Engineer with (?:nearly )?\d+\+? years/,
-              `Software Engineer with ${displayYears} years`,
+              `Software Engineer with ${displayYears} years of full-time experience`,
             )}
           </p>
           <SocialLinks />
@@ -299,12 +301,14 @@ export function About() {
       </div>
       <section className="p-section">
         <SectionHeading title="Career history" />
+        <Recognition />
         <ExperienceList />
       </section>
       <section className="p-section">
         <SectionHeading title="Technical toolkit" />
         <SkillGroups />
       </section>
+      <Credentials spoken />
     </div>
   );
 }
@@ -426,6 +430,7 @@ export function Resume() {
       </div>
       <section className="p-section">
         <SectionHeading title="Work experience" />
+        <Recognition />
         <ExperienceList />
       </section>
       <section className="p-section">
@@ -447,6 +452,8 @@ export function Resume() {
           ))}
         </div>
       </section>
+      <Credentials />
+      <Credentials spoken />
     </div>
   );
 }
@@ -471,6 +478,7 @@ export function Education() {
           </article>
         ))}
       </div>
+      <Credentials />
       <section className="p-section">
         <SectionHeading
           title="Technical development"
