@@ -3,7 +3,10 @@ import AxeBuilder from '@axe-core/playwright';
 const routes = ['/', '/projects', '/about', '/resume', '/education', '/contact'];
 test.beforeEach(async ({page}) => {
   // Deterministic, offline-safe rendering. A separate case tests actual failed network.
-  await page.addInitScript(() => sessionStorage.setItem('portfolio:retryAfter', String(Date.now()+60_000)));
+  await page.addInitScript(() => {
+    sessionStorage.setItem('portfolio:retryAfter', String(Date.now()+60_000));
+    if (!localStorage.getItem('theme')) localStorage.setItem('theme','light');
+  });
 });
 for (const size of [{width:1440,height:900},{width:390,height:844},{width:320,height:568},{width:768,height:1024}]) {
   test(`responsive public routes at ${size.width}px`, async ({page}) => {
@@ -64,4 +67,28 @@ test('theme persists; offline documents still have content', async ({page,contex
   await page.getByRole('navigation',{name:'Primary',exact:true}).getByRole('link',{name:'Projects'}).click();
   await expect(page.getByRole('heading',{level:1})).toHaveText('Projects & systems');
   await expect(page.getByRole('button',{name:/View details/}).first()).toBeVisible();
+});
+
+test('sci-fi artwork and console preserve accessibility and navigation', async ({page}) => {
+  await page.addInitScript(()=>localStorage.setItem('theme','dark'));
+  await page.goto('/');
+  await expect(page.locator('.p-hero-scene img')).toBeVisible();
+  expect(await page.locator('.p-hero-scene img').evaluate(img=>img.complete && img.naturalWidth>0)).toBeTruthy();
+  const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+  expect(result.violations).toEqual([]);
+  const trigger=page.getByRole('button',{name:'Open portfolio terminal'});
+  await trigger.click();
+  const dialog=page.getByRole('dialog',{name:'Portfolio terminal'});
+  await expect(dialog).toBeVisible();
+  const input=dialog.getByRole('textbox',{name:'Terminal command'});
+  await input.fill('whoami'); await input.press('Enter');
+  await expect(dialog.getByRole('log')).toContainText('Aamir Saleem Lone');
+  await input.press('ArrowUp'); await expect(input).toHaveValue('whoami');
+  await page.keyboard.press('Escape'); await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  const consoleAxe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+  expect(consoleAxe.violations).toEqual([]);
+  await input.fill('goto projects'); await input.press('Enter');
+  await expect(page).toHaveURL(/\/projects$/);
 });

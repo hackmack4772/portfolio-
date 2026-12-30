@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { usePortfolio } from "../Context/PortfolioDataContext";
 import { useExperience } from "./usePortfolioDate";
+import { HeroTerminal } from "./HeroTerminal";
 import {
   Button,
   ResumeButton,
@@ -137,14 +138,17 @@ export function Home() {
   return (
     <>
       <section id="home" className="p-container p-hero">
+        <figure className="p-hero-scene">
+          <picture>
+            <source media="(max-width: 640px)" srcSet="/cyber/hero-mobile.webp" />
+            <img src="/cyber/hero.webp" width="1024" height="1024" alt={`Original cyber-themed portrait of ${name}`} fetchPriority="high" />
+          </picture>
+        </figure>
         <div className="p-hero-copy">
           <p className="p-eyebrow p-role">
             <span className="p-dot" /> Software Engineer · Bengaluru, India
           </p>
-          <h1>
-            {name}
-            <span className="p-accent">.</span>
-          </h1>
+          <h1>{name}<span className="p-accent">.</span></h1>
           <p className="p-hero-role">Backend &amp; Full-Stack Engineer</p>
           <p className="p-hero-description">
             I build reliable, scalable software — from enterprise APIs and
@@ -165,15 +169,7 @@ export function Home() {
           </div>
           <SocialLinks />
         </div>
-        <figure className="p-portrait">
-          <img
-            src="/avatar.jpeg"
-            width="688"
-            height="816"
-            alt={`Portrait of ${name}`}
-            fetchPriority="high"
-          />
-        </figure>
+        <div className="p-hero-terminal-wrap"><HeroTerminal/></div>
       </section>
       <div className="p-container">
         <div className="p-proof">
@@ -214,6 +210,16 @@ export function Home() {
             <Link to="/contact">Get in touch.</Link>
           </p>
         )}
+      </section>
+      <section id="journey" className="p-container p-section p-journey">
+        <figure className="p-sci-frame">
+          <img src="/cyber/developer.webp" width="1024" height="1024" alt="Original developer artwork at a workstation with a futuristic interface" loading="lazy" decoding="async"/>
+        </figure>
+        <div>
+          <SectionHeading eyebrow="My journey" title="Behind the systems." />
+          <p>{plain(about.description).replace(/^Software Engineer with (?:nearly )?\d+\+? years/, `Software Engineer with ${displayYears} years`)}</p>
+          <Link to="/about" className="p-text-link">Read my story <ArrowRight size={17}/></Link>
+        </div>
       </section>
       <section id="experience" className="p-container p-section">
         <SectionHeading
@@ -258,10 +264,10 @@ export function About() {
       />
       <div className="p-about-grid">
         <img
-          src={safeURL(about.photoURL) || "/avatar.jpeg"}
-          alt="Aamir Saleem Lone"
-          width="688"
-          height="816"
+          src={safeURL(about.photoURL) || "/cyber/avatar.webp"}
+          alt="Original cyber-themed portrait of Aamir Saleem Lone"
+          width="1024"
+          height="1024"
           loading="lazy"
           onError={(e) => {
             if (!e.currentTarget.src.endsWith("/avatar.jpeg"))
@@ -543,7 +549,7 @@ export function Contact() {
           <p>
             <MapPin size={18} /> {text(contact.address)}
           </p>
-          <SocialLinks />
+          <SocialLinks extended />
         </section>
         <section className="p-card">
           <h2>Send a message</h2>

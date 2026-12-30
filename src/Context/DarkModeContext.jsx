@@ -16,15 +16,12 @@ const getPreference = () => {
     return null;
   }
 };
-const systemDark = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia("(prefers-color-scheme: dark)").matches;
+
 export function DarkModeProvider({ children }) {
   const { colors } = usePortfolio();
   const [preference, setPreference] = useState(null);
-  const [system, setSystem] = useState(false);
   const [ready, setReady] = useState(false);
-  const isDarkMode = preference ? preference === "dark" : system;
+  const isDarkMode = preference !== "light";
   const setDarkMode = useCallback(
     (value) => setPreference(value ? "dark" : "light"),
     [],
@@ -35,12 +32,7 @@ export function DarkModeProvider({ children }) {
   );
   useEffect(() => {
     setPreference(getPreference());
-    setSystem(systemDark());
     setReady(true);
-    const m = window.matchMedia("(prefers-color-scheme: dark)");
-    const change = (e) => setSystem(e.matches);
-    m.addEventListener("change", change);
-    return () => m.removeEventListener("change", change);
   }, []);
   useEffect(() => {
     if (!ready) return;

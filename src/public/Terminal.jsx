@@ -1,0 +1,127 @@
+import { useEffect, useRef, useState } from "react";
+import { X, ArrowUpRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { usePortfolio } from "../Context/PortfolioDataContext";
+import { useDarkMode } from "../Context/DarkModeContext";
+import { useExperience } from "./usePortfolioDate";
+import { plain, safeURL, text, techs, localResume, emailURL } from "./utils";
+
+const routes = { home: "/", about: "/about", projects: "/projects", education: "/education", resume: "/resume", contact: "/contact" };
+const help = [
+  "whoami         Name, role and experience",
+  "about          Professional overview",
+  "skills         Technical toolkit",
+  "projects [n]   Project archive or details",
+  "experience     Career history",
+  "education      Academic background",
+  "contact        Contact information",
+  "stack          Core technologies",
+  "goto <page>    Open a portfolio page",
+  "open <social>  Open GitHub, LinkedIn, X or Instagram",
+  "resume         Open résumé",
+  "theme          Toggle light/dark",
+  "clear / exit   Clear or close the terminal",
+].join("\n");
+
+export default function PortfolioTerminal({ onClose }) {
+  const { about, contact, skills, projects } = usePortfolio();
+  const { toggleDarkMode } = useDarkMode();
+  const years = useExperience();
+  const navigate = useNavigate();
+  const ref = useRef(null);
+  const input = useRef(null);
+  const output = useRef(null);
+  const [command, setCommand] = useState("");
+  const [history, setHistory] = useState([]);
+  const [position, setPosition] = useState(0);
+  const [lines, setLines] = useState([{ command: "", result: "HACKMACK // PORTFOLIO CONSOLE\nType help to explore. This terminal reads portfolio data; it does not run shell commands." }]);
+  useEffect(() => {
+    const dialog = ref.current;
+    const trigger = document.activeElement;
+    dialog.showModal();
+    input.current?.focus();
+    return () => {
+      if (dialog.open) dialog.close();
+      queueMicrotask(() => trigger?.isConnected && trigger.focus({ preventScroll: true }));
+    };
+  }, []);
+  useEffect(() => {
+    if (output.current) output.current.scrollTop = output.current.scrollHeight;
+  }, [lines]);
+  function run(raw) {
+    const value = raw.trim().slice(0, 200);
+    if (!value) return;
+    const [verb, ...args] = value.split(/\s+/);
+    const name = verb.toLowerCase();
+    setHistory(prev => [...prev, value].slice(-50));
+    setPosition(0);
+    setCommand("");
+    let result;
+    switch (name) {
+      case "help": result = help; break;
+      case "banner": result = "H A C K M A C K   /   P O R T F O L I O"; break;
+      case "whoami": result = [text(about.name), text(about.title, "Software Engineer"), years + " years full-time", text(contact.address)].join("\n"); break;
+      case "about": result = plain(about.description); break;
+      case "skills": result = skills.filter(s => !args.length || text(s.category).toLowerCase().includes(args.join(" ").toLowerCase())).map(s => text(s.name)).filter(Boolean).join(" · ") || "No matching skills."; break;
+      case "stack": result = "Node.js · TypeScript · React · PostgreSQL · Kafka · Redis"; break;
+      case "projects": {
+        const n = Number(args[0]);
+        const p = projects[n - 1];
+        result = args.length ? (p ? [p.title, plain(p.description), techs(p.technologies).join(" · ")].join("\n") : "Choose a valid project number.") : projects.map((item, i) => `${i+1}. ${text(item.title)}`).join("\n");
+        break;
+      }
+      case "experience": result = about.experience.map(e => [e.position, e.company, e.period].filter(Boolean).join(" · ")).join("\n"); break;
+      case "education": result = about.education.map(e => [e.degree, e.institution, e.year].filter(Boolean).join(" · ")).join("\n"); break;
+      case "contact": result = [text(contact.email), text(contact.address)].join("\n"); break;
+      case "goto": {
+        const route=Object.hasOwn(routes,args[0]) ? routes[args[0]] : null;
+        if (!route) { result = "Available pages: " + Object.keys(routes).join(", "); break; }
+        onClose(); navigate(route); return;
+      }
+      case "resume": window.open(safeURL(contact.resumeURL) || localResume, "_blank", "noopener,noreferrer"); result = "Résumé opened."; break;
+      case "open": {
+        const key = args[0] === "x" ? "twitter" : args[0];
+        if(key === "email") { window.location.href = emailURL(contact.email); result = "Opening email client."; break; }
+        const url = ["github", "linkedin", "twitter", "instagram"].includes(key) ? safeURL(contact.socialLinks[key]) : null;
+        if(!url) { result="Available: github, linkedin, twitter, instagram, email"; break; }
+        window.open(url, "_blank", "noopener,noreferrer"); result = "Opened " + key; break;
+      }
+      case "theme": toggleDarkMode(); result = "Theme switched."; break;
+      case "date": result = new Date().toLocaleString(); break;
+      case "echo": result = args.join(" "); break;
+      case "clear": setLines([]); return;
+      case "exit": onClose(); return;
+      default: result = "Unknown command. Type help for available commands.";
+    }
+    setLines(prev => [...prev, {command:value,result: result || "No data available."}].slice(-40));
+  }
+  return (
+    <dialog className="p-dialog p-terminal-dialog" ref={ref} aria-labelledby="portfolio-terminal-title" onCancel={e => { e.preventDefault(); onClose(); }} onClick={e=>{ if(e.target===ref.current)onClose(); }}>
+      <div className="p-terminal-surface">
+        <header className="p-terminal-bar">
+          <span className="p-terminal-lights" aria-hidden="true"><i/><i/><i/></span>
+          <h2 id="portfolio-terminal-title">Portfolio terminal</h2>
+          <button type="button" className="p-icon" aria-label="Close terminal" onClick={onClose}><X size={21}/></button>
+        </header>
+        <div className="p-terminal-output" ref={output} role="log" aria-live="polite" aria-label="Terminal output">
+          {lines.map((line,i)=><div key={i} className="p-terminal-entry">{line.command && <p className="p-command-line">$ {line.command}</p>}<pre>{line.result}</pre></div>)}
+        </div>
+        <div className="p-terminal-commands" aria-label="Suggested commands">
+          {["help","whoami","projects","skills"].map(value=><button key={value} type="button" onClick={()=>{run(value);input.current?.focus();}}>{value}</button>)}
+        </div>
+        <form className="p-terminal-input" onSubmit={e=>{e.preventDefault();run(command);}}>
+          <span aria-hidden="true">hackmack:~$</span>
+          <input ref={input} aria-label="Terminal command" value={command} maxLength={200} onChange={e=>setCommand(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="help"
+            onKeyDown={e=>{
+              if(e.key==="ArrowUp" || e.key==="ArrowDown"){
+                e.preventDefault();
+                const next=Math.min(history.length,Math.max(0,position+(e.key==="ArrowUp"?1:-1)));
+                setPosition(next); setCommand(next?history[history.length-next]:"");
+              }
+            }}/>
+          <button type="submit" className="p-icon" aria-label="Run command"><ArrowUpRight size={20}/></button>
+        </form>
+      </div>
+    </dialog>
+  );
+}

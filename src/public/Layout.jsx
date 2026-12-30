@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { Moon, Sun, Menu, X } from "lucide-react";
+import { Moon, Sun, Menu, X, Terminal as TerminalIcon } from "lucide-react";
 import { useDarkMode } from "../Context/DarkModeContext";
 import { SocialLinks } from "./shared";
 import { useCurrentYear } from "./usePortfolioDate";
 import { META, SITE } from "../data/metadata";
+const PortfolioTerminal = lazy(() => import("./Terminal"));
 const links = [
   ["/", "Home"],
   ["/projects", "Projects"],
@@ -49,6 +50,7 @@ export function RouteMeta() {
 function Navigation() {
   const { isDarkMode, toggleDarkMode } = useDarkMode();
   const [open, setOpen] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(false);
   const dialog = useRef(null);
   const location = useLocation();
   useEffect(() => {
@@ -74,15 +76,17 @@ function Navigation() {
     <header className="p-header">
       <div className="p-container p-nav">
         <Link to="/" className="p-brand" aria-label="Hackmack home">
-          <span className="p-brand-mark" aria-hidden="true">
-            &lt;/&gt;
-          </span>{" "}
-          hackmack<span className="p-accent">.</span>
+          <span className="p-brand-mark" aria-hidden="true">[ &gt;_</span>
+          <span>HACK<span className="p-brand-secondary">MACK</span></span>
+          <span className="p-brand-mark" aria-hidden="true">]</span>
         </Link>
         <nav className="p-desktop-nav" aria-label="Primary">
           {nav()}
         </nav>
         <div className="p-nav-actions">
+          <button type="button" className="p-icon p-terminal-trigger" aria-label="Open portfolio terminal" onClick={() => setTerminalOpen(true)}>
+            <TerminalIcon size={20}/><span>Terminal</span>
+          </button>
           <button
             type="button"
             className="p-icon"
@@ -105,6 +109,7 @@ function Navigation() {
           </button>
         </div>
       </div>
+      {terminalOpen && <Suspense fallback={<p className="p-loading-terminal" role="status">Loading terminal…</p>}><PortfolioTerminal onClose={() => setTerminalOpen(false)}/></Suspense>}
       <dialog
         ref={dialog}
         id="mobile-menu"
@@ -160,7 +165,7 @@ export function PublicLayout() {
             </Link>
             <p>© {year} Aamir Saleem Lone</p>
           </div>
-          <SocialLinks />
+          <SocialLinks extended />
         </div>
       </footer>
     </div>

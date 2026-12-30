@@ -3,6 +3,8 @@ import {
   ArrowUpRight,
   Github,
   Linkedin,
+  Twitter,
+  Instagram,
   Mail,
   ArrowRight,
   Download,
@@ -65,7 +67,7 @@ export function PageHeading({ title, description, eyebrow }) {
     </div>
   );
 }
-export function SocialLinks() {
+export function SocialLinks({ extended = false }) {
   const { contact } = usePortfolio();
   const github = safeURL(contact.socialLinks.github),
     linkedin = safeURL(contact.socialLinks.linkedin);
@@ -81,6 +83,8 @@ export function SocialLinks() {
           <Linkedin size={18} /> LinkedIn <ArrowUpRight size={14} />
         </a>
       )}
+      {extended && safeURL(contact.socialLinks.twitter) && <a href={safeURL(contact.socialLinks.twitter)} target="_blank" rel="noopener noreferrer"><Twitter size={18}/> X <ArrowUpRight size={14}/></a>}
+      {extended && safeURL(contact.socialLinks.instagram) && <a href={safeURL(contact.socialLinks.instagram)} target="_blank" rel="noopener noreferrer"><Instagram size={18}/> Instagram <ArrowUpRight size={14}/></a>}
       <a href={emailURL(contact.email)}>
         <Mail size={18} /> Email
       </a>
