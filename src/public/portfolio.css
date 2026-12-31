@@ -1169,7 +1169,7 @@ html:has(.portfolio-public dialog[open]) {
   border-bottom:2px solid var(--p-accent);transform:translateX(calc(var(--chapter) * 100%));
 }
 .p-chapters ~ section { scroll-margin-top:calc(52px + env(safe-area-inset-top,0px)); }
-/* Reserve only distant chapters. A hash jump needs the actual section sizes
+/* Keep Selected Work at its measured height during the portrait turn. A hash jump needs the actual section sizes
    before smooth scrolling starts. Print always uses the full layout. */
 @media screen {
   .p-chapters ~ section {
@@ -1188,13 +1188,11 @@ html:has(.portfolio-public dialog[open]) {
 }
 @media screen and (max-width:700px) {
   #journey {--chapter-height:740px;}
-  #work {--chapter-height:860px;}
-  main:not(:has(.p-section:target)) .p-chapters ~ :is(#work, #lab, #journey) {
+  main:not(:has(.p-section:target)) .p-chapters ~ :is(#lab, #journey) {
     content-visibility:auto;
   }
 }
 @media screen and (max-width:640px) {
-  #work {--chapter-height:1210px;}
   #experience {--chapter-height:1700px;}
   #stack {--chapter-height:1480px;}
 }
