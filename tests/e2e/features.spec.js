@@ -151,6 +151,10 @@ test("button lighting follows mouse and respects reduced motion",async({page})=>
   const button=page.locator(".p-hero .p-button").first();
   await button.hover();
   await expect(button).toHaveClass(/p-pointer-active/);
+  await page.evaluate(() => window.scrollBy({top: 6, behavior: "instant"}));
+  await expect.poll(() => button.evaluate(el => parseFloat(el.style.getPropertyValue("--p-my")))).toBeGreaterThan(55);
+  await button.hover({position:{x:20,y:20}});
+  await expect.poll(() => button.evaluate(el => parseFloat(el.style.getPropertyValue("--p-mx")))).toBeLessThan(25);
   await page.emulateMedia({reducedMotion:"reduce"});
   await expect(button).not.toHaveClass(/p-pointer-active/);
 });

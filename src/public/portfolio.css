@@ -1506,7 +1506,7 @@ html:has(.portfolio-public dialog[open]) {
     border-radius:inherit;transition:opacity .16s;
     background:radial-gradient(86px circle at var(--p-mx,50%) var(--p-my,50%),#ffffff38,transparent);
   }
-  .p-button.p-pointer-active::before {opacity:1;}
+  .p-button:hover::before {opacity:1;}
   .light-mode .p-button::before {background:radial-gradient(86px circle at var(--p-mx,50%) var(--p-my,50%),#ffffff12,transparent);}
   .p-button.p-pointer-active svg {
     transform:translate(calc(var(--p-shift-x,0px) * -.52),calc(var(--p-shift-y,0px) * -.52));

@@ -86,6 +86,10 @@ export function usePortfolioMotion(mainRef, route) {
       const paint = () => {
         frame = 0;
         if (!active || !active.isConnected) { reset(); return; }
+        if (active.classList.contains("p-button") && !active.contains(document.elementFromPoint(x, y))) {
+          reset();
+          return;
+        }
         const rect = active.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
         const dx = clamp(((x - rect.left) / rect.width) * 2 - 1);
@@ -118,11 +122,17 @@ export function usePortfolioMotion(mainRef, route) {
         frame = 0;
         reset();
       };
+      const scroll = () => {
+        // Firefox can deliver the last scroll event after the pointer has landed.
+        // Recheck a hovered button at paint time, even if the mouse is stationary.
+        if (!active?.classList.contains("p-button")) return leave();
+        if (!frame) frame = requestAnimationFrame(paint);
+      };
       const visibility = () => { if (document.hidden) leave(); };
       main.addEventListener("focusin", focus);
       main.addEventListener("pointermove", move, { passive: true });
       main.addEventListener("pointerleave", leave, { passive: true });
-      window.addEventListener("scroll", leave, { passive: true });
+      window.addEventListener("scroll", scroll, { passive: true });
       document.addEventListener("visibilitychange", visibility);
       clean = () => {
         stopPortrait?.();
@@ -132,7 +142,7 @@ export function usePortfolioMotion(mainRef, route) {
         main.removeEventListener("focusin", focus);
         main.removeEventListener("pointermove", move);
         main.removeEventListener("pointerleave", leave);
-        window.removeEventListener("scroll", leave);
+        window.removeEventListener("scroll", scroll);
         document.removeEventListener("visibilitychange", visibility);
         leave();
       };
