@@ -194,3 +194,23 @@ test("terminal completes commands, restores drafts and downloads the new PDF",as
   await input.press("Enter");
   await expect(page).toHaveURL(/\/recruiter$/);
 });
+
+test("hidden console art is optional, quiet and clearable",async ({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  await page.getByLabel("Open portfolio terminal").click();
+  const input=page.getByLabel("Terminal command");
+  for(const value of ["banner","orbit","coffee"]){
+    await input.fill(value);
+    await input.press("Enter");
+  }
+  const art=page.locator(".p-ascii");
+  await expect(art).toHaveCount(2);
+  await expect(art.first()).toHaveCSS("animation-name","none");
+  await expect(art.first()).toHaveAttribute("aria-hidden","true");
+  expect(await page.getByRole("log").evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await input.fill("clear");
+  await input.press("Enter");
+  await expect(art).toHaveCount(0);
+});

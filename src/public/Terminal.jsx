@@ -17,6 +17,29 @@ const completions = [
   ...Object.keys(routes).map(name => "goto " + name),
   ...["github", "linkedin", "x", "instagram", "email"].map(name => "open " + name),
 ];
+// Optional console discoveries. Keep the artwork out of the live region’s spoken text.
+const prints = {
+  orbit: [
+    "           .    *",
+    "       . - - - .",
+    "    .´     .     `.",
+    "  /    . - - - .   \u005c",
+    " ( --- (  H M  ) --- )",
+    "  \u005c    ' - - - '   /",
+    "    *.           .´",
+    "       ' - - - '",
+  ],
+  coffee: [
+    "       (   (   (",
+    "        )   )   )",
+    "      .-----------.",
+    "      |  >_       |--.",
+    "      |  HACKMACK |  )",
+    "      |           |--´",
+    "       '---------'",
+    "    -----------------",
+  ],
+};
 const help = [
   "Tab completes a single match. ↑ and ↓ recall commands.",
   "architecture [n]   Explore a project flow",
@@ -75,10 +98,17 @@ export default function PortfolioTerminal({ onClose }) {
     setPosition(0);
     draft.current = "";
     setCommand("");
-    let result;
+    let result, art;
     switch (name) {
       case "help": result = help; break;
-      case "banner": result = "H A C K M A C K   /   P O R T F O L I O"; break;
+      case "banner": result = "H A C K M A C K   /   P O R T F O L I O\nTwo signals detected. Try orbit or coffee."; break;
+      case "orbit":
+      case "coffee":
+        art = prints[name].join("\n");
+        result = name === "orbit"
+          ? "Hackmack in orbit. Signal received in Bengaluru."
+          : "Coffee break. The build can wait.";
+        break;
       case "whoami": result = [text(about.name), text(about.title, "Software Engineer"), years + " years full-time", text(contact.address)].join("\n"); break;
       case "about": result = plain(about.description); break;
       case "skills": result = skills.filter(s => !args.length || text(s.category).toLowerCase().includes(args.join(" ").toLowerCase())).map(s => text(s.name)).filter(Boolean).join(" · ") || "No matching skills."; break;
@@ -138,7 +168,7 @@ export default function PortfolioTerminal({ onClose }) {
       case "exit": onClose(); return;
       default: result = "Unknown command. Type help for available commands.";
     }
-    setLines(prev => [...prev, {command:value,result: result || "No data available."}].slice(-40));
+    setLines(prev => [...prev, {command:value,art,result: result || "No data available."}].slice(-40));
   }
   return (
     <dialog className="p-dialog p-terminal-dialog" ref={ref} aria-labelledby="portfolio-terminal-title" onCancel={e => { e.preventDefault(); onClose(); }} onClick={e=>{ if(e.target===ref.current)onClose(); }}>
@@ -149,7 +179,7 @@ export default function PortfolioTerminal({ onClose }) {
           <button type="button" className="p-icon" aria-label="Close terminal" onClick={onClose}><X size={21}/></button>
         </header>
         <div className="p-terminal-output" ref={output} role="log" aria-live="polite" aria-label="Terminal output">
-          {lines.map((line,i)=><div key={i} className="p-terminal-entry">{line.command && <p className="p-command-line">$ {line.command}</p>}<pre>{line.result}</pre></div>)}
+          {lines.map((line,i)=><div key={i} className="p-terminal-entry">{line.command && <p className="p-command-line">$ {line.command}</p>}{line.art && <pre className="p-ascii" aria-hidden="true">{line.art}</pre>}<pre>{line.result}</pre></div>)}
         </div>
         <div className="p-terminal-commands" aria-label="Suggested commands">
           {suggestions.map(value=><button key={value} type="button" onClick={()=>{run(value);input.current?.focus();}}>{value}</button>)}
