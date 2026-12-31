@@ -131,7 +131,7 @@ test('motion is progressive, cursor responsive and accessible', async ({page}) =
   expect(errors).toEqual([]);
 });
 
-test('reduced motion and small screens skip interactive WebGL', async ({page}) => {
+test('reduced motion and small screens skip the optional desktop orbit', async ({page}) => {
   const optional=[];
   page.on('request',request=>{if(/orbitScene-/.test(request.url())) optional.push(request.url());});
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -161,8 +161,8 @@ for (const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,56
     await page.goto('/');
     const portrait=page.locator('.p-lens img');
     await portrait.evaluate(img=>img.decode());
-    expect(await portrait.evaluate(img=>img.naturalWidth)).toBe(412);
-    expect(await portrait.evaluate(img=>new URL(img.currentSrc).pathname)).toBe("/cyber/aamir-front.webp");
+    expect(await portrait.evaluate(img=>img.naturalWidth)).toBe(540);
+    expect(await portrait.evaluate(img=>new URL(img.currentSrc).pathname)).toBe("/cyber/aamir-portrait.webp");
     const photo=await portrait.boundingBox();
     const terminal=await page.locator('.p-hero-code').boundingBox();
     const hero=await page.locator('.p-hero').boundingBox();
@@ -202,50 +202,65 @@ test('cyberpunk artwork is served on the About page and the plain portrait is re
 
 
 for (const width of [390, 1440]) {
-  test(`upper body turns through both profiles and reverses on scroll at ${width}px`, async ({page}) => {
+  test(`real portrait tilts and returns to the photo on scroll at ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height: 850});
     await page.emulateMedia({reducedMotion:'no-preference'});
+    const oldArt = [];
+    page.on('request',req=>{ if (/aamir-(360|front)\.webp/.test(req.url())) oldArt.push(req.url()); });
     await page.goto('/');
     const lens = page.locator('.p-lens');
+    const photo = lens.locator('img');
     const canvas = lens.locator('canvas');
+    await photo.evaluate(img=>img.decode());
     const range = Math.round(await lens.evaluate(el=>el.offsetWidth) * .49);
     const height = await page.evaluate(()=>document.documentElement.scrollHeight);
-    await expect(page.locator('.p-hero-copy')).toHaveCSS('opacity','1');
-    // Compare the actual rendered pixels to the front, profiles and rear in the atlas.
-    const views = await page.evaluate(async ()=>{
-      const sheet = new Image();
-      sheet.src = '/cyber/aamir-360.webp';
-      await sheet.decode();
-      const sample = document.createElement('canvas');
-      sample.width = sample.height = 412;
-      const ctx = sample.getContext('2d');
-      return [0,1,2,3].map(row=>{
-        ctx.drawImage(sheet, 0, row*412, 412, 412, 0, 0, 412, 412);
-        return Array.from(ctx.getImageData(200,100,4,4).data);
-      });
-    });
-    expect(new Set(views.map(v=>JSON.stringify(v))).size).toBe(4);
-    const pixels = ()=>canvas.evaluate(el=>Array.from(el.getContext('2d').getImageData(200,100,4,4).data));
-    for (const quarter of [0,1,2,3,4,3,2,1,0]) {
-      await page.evaluate(y=>window.scrollTo(0,y), Math.round(range * quarter / 4));
-      await expect.poll(pixels,{intervals:[50,100]}).toEqual(views[quarter%4]);
+    const gpu = await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl'));
+    await expect(lens.locator('.p-dial')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+    await expect(canvas).toHaveCount(0);
+    for (const quarter of [1,2,3,4,3,2,1,0]) {
+      const y = Math.round(range * quarter / 4);
+      await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}), y);
+      await expect.poll(()=>lens.locator('.p-dial').evaluate(el=>
+        -parseFloat(el.style.transform.slice(7)))).toBeCloseTo(360*y/range, 2);
+      if (gpu && quarter > 0 && quarter < 4) {
+        await expect(canvas).toBeVisible();
+        await expect(photo).toHaveCSS('opacity','0');
+        const yaw = await canvas.evaluate(el=>{
+          const gl = el.getContext('webgl');
+          const program = gl.getParameter(gl.CURRENT_PROGRAM);
+          return gl.getUniform(program, gl.getUniformLocation(program,'angle'))[0];
+        });
+        expect(yaw).toBeCloseTo(.145*Math.sin(2*Math.PI*y/range), 2);
+      } else {
+        await expect(photo).toHaveCSS('opacity','1');
+        await expect(canvas).toBeHidden();
+      }
       const box = await lens.boundingBox();
       if (width <= 700) expect(Math.abs(box.x + box.width/2 - width/2)).toBeLessThan(1);
       expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBe(height);
     }
     await page.emulateMedia({reducedMotion:'reduce'});
-    await expect.poll(pixels).toEqual(Array(64).fill(0));
+    await expect(canvas).toHaveCount(0);
     await page.evaluate(()=>window.scrollTo(0,100));
     await expect(lens).toHaveCSS('scale','none');
-    await expect(lens.locator('img')).toBeVisible();
+    await expect(photo).toHaveCSS('opacity','1');
+    expect(oldArt).toHaveLength(0);
   });
 }
 
-test('the hero remains readable when the angle sheet is unavailable',async({page})=>{
-  await page.route('**/aamir-360.webp',route=>route.abort());
+test('the original hero photo remains visible without GPU support',async({page})=>{
+  await page.addInitScript(()=>{
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(type,...args) {
+      return type.startsWith('webgl') ? null : get.call(this,type,...args);
+    };
+  });
   await page.goto('/');
   const poster = page.locator('.p-lens img');
   await poster.evaluate(img=>img.decode());
-  await expect(poster).toBeVisible();
+  await page.evaluate(()=>window.scrollTo(0,60));
+  await expect(page.locator('.p-lens')).not.toHaveCSS('scale','1');
+  await expect(page.locator('.p-lens canvas')).toHaveCount(0);
+  await expect(poster).toHaveCSS('opacity','1');
   await expect(page.getByRole('link',{name:'Explore my work'})).toBeVisible();
 });

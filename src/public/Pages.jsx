@@ -155,9 +155,8 @@ export function Home() {
               <span className="p-dial-beacon" />
             </div>
             <div className="p-portrait-turn">
-              <img src="/cyber/aamir-front.webp" width="412" height="412"
-                alt={`Cyberpunk portrait of ${name} in a black hoodie`} fetchPriority="high" />
-              <canvas width="412" height="412" aria-hidden="true" />
+              <img src="/cyber/aamir-portrait.webp" width="540" height="540"
+                alt={`Photograph of ${name} in a blue polo`} fetchPriority="high" />
             </div>
           </div>
           <HeroOrbit />

@@ -1,31 +1,25 @@
-// The sheet contains 16 camera views in clockwise order, four per row.
-// Keep the server-rendered front portrait visible until the sheet decodes.
+import { createRelief } from "./portraitRelief";
+
 export function mountPortraitMotion(lens) {
   if (navigator.connection?.saveData) return;
-  const canvas = lens.querySelector("canvas");
-  const context = canvas.getContext("2d");
-  if (!context) return;
+  const photo = lens.querySelector("img");
   const dial = lens.querySelector(".p-dial");
-  const sheet = new Image();
-  const size = canvas.width;
-  let loaded = false;
-  let disposed = false;
-  let lastView = -1;
-  let range, goal, progress;
-  let frame = 0;
-  let previousTime = 0;
+  const hero = lens.closest(".p-hero");
+  let relief, range, goal, progress;
+  let targetX = 0, targetY = 0, x = 0, y = 0;
+  let frame = 0, previousTime = 0;
 
   const position = () => Math.max(0, Math.min(1, window.scrollY / range));
   function render() {
-    if (!loaded) return;
-    const view = Math.round(progress * 16) % 16;
-    if (view !== lastView) {
-      const x = (view % 4) * size;
-      const y = Math.floor(view / 4) * size;
-      context.drawImage(sheet, x, y, size, size, 0, 0, size, size);
-      lastView = view;
+    const turn = progress === 1 ? 0 : Math.PI * progress;
+    // Only show views a few degrees from the source. The dial carries the full spin.
+    const yaw = .145 * Math.sin(turn * 2) + .065 * x;
+    const pitch = .045 * Math.sin(turn) - .045 * y;
+    if (relief === undefined && (yaw || pitch) && photo.naturalWidth) {
+      relief = createRelief(photo);
     }
-    dial.style.transform = `rotate(${-progress * 125}deg)`;
+    relief?.draw(yaw, pitch);
+    dial.style.transform = `rotate(${-progress * 360}deg)`;
     lens.style.scale = String(1 - progress * 0.46);
   }
 
@@ -34,22 +28,24 @@ export function mountPortraitMotion(lens) {
     frame = 0;
     const dt = previousTime ? Math.min(48, time - previousTime) : 16;
     previousTime = time;
-    const step = (goal - progress) * (1 - Math.exp(-dt / 58));
-    progress += Math.max(-dt / 430, Math.min(dt / 430, step));
-    if (Math.abs(goal - progress) < 0.0005) {
-      progress = goal;
-      previousTime = 0;
-    } else {
-      frame = requestAnimationFrame(tick);
-    }
+    const ease = (from, to) => {
+      const step = (to - from) * (1 - Math.exp(-dt / 65));
+      return Math.abs(to - from) < .0005 ? to : from + Math.max(-dt / 430, Math.min(dt / 430, step));
+    };
+    progress = ease(progress, goal);
+    x = ease(x, targetX);
+    y = ease(y, targetY);
+    if (progress === goal && x === targetX && y === targetY) previousTime = 0;
+    else frame = requestAnimationFrame(tick);
     render();
   }
-
   function sync() {
     cancelAnimationFrame(frame);
     frame = previousTime = 0;
     range = Math.max(1, Math.round(lens.offsetWidth * 0.49));
     progress = goal = position();
+    x = targetX;
+    y = targetY;
     render();
   }
   function scroll() {
@@ -58,26 +54,27 @@ export function mountPortraitMotion(lens) {
     goal = next;
     if (!frame) frame = requestAnimationFrame(tick);
   }
+  function point(event) {
+    [targetX, targetY] = event.detail || [0, 0];
+    if (!frame) frame = requestAnimationFrame(tick);
+  }
 
   const resize = typeof ResizeObserver === "function" ? new ResizeObserver(sync) : null;
-  sheet.fetchPriority = "low";
-  sheet.src = "/cyber/aamir-360.webp";
-  sheet.decode().then(() => {
-    if (disposed || sheet.naturalWidth !== 4 * size || sheet.naturalHeight !== 4 * size) return;
-    loaded = true;
-    sync();
-    resize?.observe(lens);
-    if (!resize) window.addEventListener("resize", sync);
-    window.addEventListener("scroll", scroll, { passive: true });
-  }).catch(() => { /* The static image is the offline fallback. */ });
+  sync();
+  resize?.observe(lens);
+  if (!resize) window.addEventListener("resize", sync);
+  photo.addEventListener("load", sync);
+  window.addEventListener("scroll", scroll, { passive: true });
+  hero.addEventListener("portfolio:point", point);
 
   return () => {
-    disposed = true;
+    photo.removeEventListener("load", sync);
+    hero.removeEventListener("portfolio:point", point);
     window.removeEventListener("scroll", scroll);
     window.removeEventListener("resize", sync);
     resize?.disconnect();
     cancelAnimationFrame(frame);
-    context.clearRect(0, 0, size, size);
+    relief?.dispose();
     dial.style.removeProperty("transform");
     lens.style.removeProperty("scale");
   };
