@@ -185,7 +185,7 @@ export function Home() {
             </Button>
             <ResumeButton secondary />
           </div>
-          <SocialLinks />
+          <SocialLinks recruiter />
         </div>
         <div className="p-hero-terminal-wrap"><HeroTerminal/></div>
       </section>
@@ -424,6 +424,7 @@ export function Resume() {
         >
           <FileText size={17} /> Open PDF
         </Button>
+        <Link className="p-text-link" to="/recruiter">Recruiter overview <ArrowUpRight size={16} /></Link>
         {remote && (
           <a
             className="p-text-link"

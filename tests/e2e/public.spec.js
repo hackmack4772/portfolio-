@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-const routes = ['/', '/projects', '/about', '/resume', '/education', '/contact'];
+const routes = ['/', '/projects', '/about', '/recruiter','/resume', '/education', '/contact'];
 test.beforeEach(async ({page}) => {
   // Deterministic, offline-safe rendering. A separate case tests actual failed network.
   await page.addInitScript(() => {

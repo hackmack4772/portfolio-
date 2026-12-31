@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/recruiter", "destination": "/recruiter.html" },
     {
       "source": "/about",
       "destination": "/about.html"
@@ -88,7 +89,7 @@
       ]
     },
     {
-      "source": "/(about|projects|resume|education|contact|admin|404)(.html)?",
+      "source": "/(about|projects|resume|recruiter|education|contact|admin|404)(.html)?",
       "headers": [
         {
           "key": "Cache-Control",

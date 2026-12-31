@@ -15,6 +15,10 @@ export const META = {
     description:
       "Explore software engineering work in enterprise loyalty, real-time streaming, healthcare, CRM and mobile applications.",
   },
+  "/recruiter": {
+    title: "Recruiter overview | Aamir Saleem Lone",
+    description: "Aamir’s experience, platform engineering highlights, core skills, contact information and downloadable résumé.",
+  },
   "/resume": {
     title: "Resume | Aamir Saleem Lone",
     description:

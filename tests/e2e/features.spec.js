@@ -153,3 +153,18 @@ test("button lighting follows mouse and respects reduced motion",async({page})=>
   await page.emulateMedia({reducedMotion:"reduce"});
   await expect(button).not.toHaveClass(/p-pointer-active/);
 });
+
+test("recruiter view is shareable and uses the same résumé", async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/");
+  const pdf=await page.getByRole("link",{name:"Download résumé"}).getAttribute("href");
+  await page.getByRole("link",{name:"Recruiter overview"}).click();
+  await expect(page).toHaveURL(/\/recruiter$/);
+  await page.reload();
+  await expect(page.locator("h1")).toHaveText("Aamir Saleem Lone");
+  await expect(page.getByRole("link",{name:"Download résumé"})).toHaveAttribute("href",pdf);
+  await expect(page.locator(".p-brief-award")).toContainText("Q1 FY27");
+  await expect(page.locator(".p-brief a[href^='mailto:']")).toBeVisible();
+  await page.getByRole("link",{name:"Explore project case studies"}).click();
+  await expect(page).toHaveURL(/\/projects$/);
+});

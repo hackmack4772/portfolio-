@@ -66,7 +66,7 @@ export function PageHeading({ title, description, eyebrow }) {
     </div>
   );
 }
-export function SocialLinks({ extended = false }) {
+export function SocialLinks({ extended = false, recruiter = false }) {
   const { contact } = usePortfolio();
   const github = safeURL(contact.socialLinks.github),
     linkedin = safeURL(contact.socialLinks.linkedin);
@@ -82,6 +82,7 @@ export function SocialLinks({ extended = false }) {
           <Linkedin size={18} /> LinkedIn <ArrowUpRight size={14} />
         </a>
       )}
+      {recruiter && <Link className="p-brief-link" to="/recruiter">Recruiter overview <ArrowUpRight size={14} /></Link>}
       {extended && safeURL(contact.socialLinks.twitter) && <a href={safeURL(contact.socialLinks.twitter)} target="_blank" rel="noopener noreferrer"><Twitter size={18}/> X <ArrowUpRight size={14}/></a>}
       {extended && safeURL(contact.socialLinks.instagram) && <a href={safeURL(contact.socialLinks.instagram)} target="_blank" rel="noopener noreferrer"><Instagram size={18}/> Instagram <ArrowUpRight size={14}/></a>}
       <a href={emailURL(contact.email)}>

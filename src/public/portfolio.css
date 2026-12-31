@@ -1500,3 +1500,25 @@ html:has(.portfolio-public dialog[open]) {
     transform:translate(calc(var(--p-shift-x,0px) * -.52),calc(var(--p-shift-y,0px) * -.52));
   }
 }
+
+.p-hero .p-socials .p-brief-link {color:var(--p-accent);}
+.p-brief {max-width:1100px;padding-block:clamp(32px,4vw,60px);}
+.p-brief header,.p-brief-contact {
+  display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;
+}
+.p-brief header {border-bottom:1px solid var(--p-border);padding-bottom:28px;}
+.p-brief .p-actions {margin:0;}
+.p-brief h1 {font-size:clamp(2.2rem,4vw,3.6rem);margin-bottom:10px;}
+.p-brief-body {display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,4vw,60px);align-items:start;padding-top:30px;}
+.p-brief h2 {font-size:1.5rem;margin-bottom:16px;}
+.p-brief ul {margin:0;padding:0;}
+.p-brief li {border-top:1px solid var(--p-border);padding:14px 0;color:var(--p-muted);}
+.p-brief strong {display:block;color:var(--p-text);}
+.p-brief .p-card p {margin-block:12px;font-size:.94rem;}
+.p-brief .p-brief-award {color:var(--p-violet);display:flex;gap:8px;align-items:baseline;padding-bottom:12px;border-bottom:1px solid var(--p-border);}
+.p-brief-contact {border-top:1px solid var(--p-border);padding-top:12px;gap:2px 12px;}
+.p-brief-contact a {display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;font-size:.92rem;}
+.p-brief-contact a:hover {text-decoration:underline;}
+@media(max-width:820px) {
+  .p-brief-body {grid-template-columns:minmax(0,1fr);}
+}
