@@ -58,13 +58,21 @@ function generate(route, meta, noindex = false) {
       /<meta name="robots" content="[^"]*"\s*\/>/,
       '<meta name="robots" content="noindex, follow" />',
     );
-  if (!noindex || route === "/404")
+  if (!noindex || route === "/404") {
+    // Discover React's image preload before the module scripts, without
+    // duplicating the portrait URL or requesting it on unrelated routes.
+    let markup = renderPage(route);
+    const hint = markup.match(/^<link rel="preload" as="image" [^>]*>/)?.[0];
+    if (hint) {
+      page = page.replace('<meta name="theme-color"', () => hint + '\n  <meta name="theme-color"');
+      markup = markup.slice(hint.length);
+    }
     page = page.replace(
       /<div id="root" class="root">[\s\S]*?<\/div>/,
       () =>
-        `<div id="root" class="root" data-prerender-route="${route}">${renderPage(route)}</div>`,
+        `<div id="root" class="root" data-prerender-route="${route}">${markup}</div>`,
     );
-  else
+  } else
     page = page.replace(
       /<div id="root" class="root">[\s\S]*?<\/div>/,
       `<div id="root" class="root"><main style="max-width:760px;margin:4rem auto;padding:1.5rem;font-family:system-ui"><h1>${escape(meta.title.split(" | ")[0])}</h1><p>${escape(meta.description)}</p>${nav}</main></div>`,
