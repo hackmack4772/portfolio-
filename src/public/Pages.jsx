@@ -174,20 +174,16 @@ export function Home() {
         </figure>
         <div className="p-hero-copy">
           <p className="p-eyebrow p-role">
-            <span className="p-dot" /> Software Engineer · Bengaluru, India
+            <span className="p-dot" /> Bengaluru, India · {displayYears} years
           </p>
           <h1>{firstName} <span className="p-surname">{surname.join(" ")}</span><span className="p-accent">.</span></h1>
           <p className="p-hero-role">Backend &amp; Full-Stack Engineer</p>
           <p className="p-hero-description">
-            I build reliable, scalable software — from enterprise APIs and
-            event-driven systems to thoughtful React experiences.
-          </p>
-          <p className="p-hero-current">
-            Currently at <strong>Comviva</strong>, building enterprise loyalty
-            and rewards platforms.
+            At <strong>Comviva</strong>, I build APIs and access controls for a
+            loyalty platform serving over a million users.
           </p>
           <p className="p-hero-stack">
-            Node.js · TypeScript · React · PostgreSQL · Kafka
+            Node.js · TypeScript · React <span>PostgreSQL · Kafka</span>
           </p>
           <div className="p-actions">
             <Button to="/projects">

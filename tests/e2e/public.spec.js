@@ -163,6 +163,16 @@ for (const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,56
     await portrait.evaluate(img=>img.decode());
     expect(await portrait.evaluate(img=>img.naturalWidth)).toBe(1254);
     expect(await portrait.evaluate(img=>new URL(img.currentSrc).pathname)).toBe("/cyber/aamir-right.webp");
+    if (width === 320 || width === 390) {
+      await page.evaluate(() => document.fonts.ready);
+      const actions = page.locator('.p-hero .p-actions a');
+      await expect(actions).toHaveCount(2);
+      await expect(actions.first()).toBeInViewport({ratio:1});
+      if (width === 390) await expect(actions.last()).toBeInViewport({ratio:1});
+      for (const action of await actions.all()) {
+        expect((await action.boundingBox()).height).toBeGreaterThanOrEqual(48);
+      }
+    }
     const photo=await page.locator('.p-portrait-turn').boundingBox();
     const terminal=await page.locator('.p-hero-code').boundingBox();
     const hero=await page.locator('.p-hero').boundingBox();
