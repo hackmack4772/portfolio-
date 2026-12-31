@@ -1,42 +1,47 @@
-import { createRelief } from "./portraitRelief";
-
+// A single 4x4 sheet runs clockwise from the front through both profiles.
+// Keep the higher-resolution front portrait for first paint and both endpoints.
 export function mountPortraitMotion(lens) {
   if (navigator.connection?.saveData) return;
-  const photo = lens.querySelector("img");
+  const host = lens.querySelector(".p-portrait-turn");
   const dial = lens.querySelector(".p-dial");
-  const hero = lens.closest(".p-hero");
-  let relief, range, goal, progress;
-  let targetX = 0, targetY = 0, x = 0, y = 0;
+  const sheet = new Image();
+  sheet.className = "p-turn-sheet";
+  sheet.alt = "";
+  sheet.fetchPriority = "low";
+  let range, goal, progress;
+  let disposed = false;
+  let view = 0;
   let frame = 0, previousTime = 0;
 
   const position = () => Math.max(0, Math.min(1, window.scrollY / range));
   function render() {
-    const turn = progress === 1 ? 0 : Math.PI * progress;
-    // Only show views a few degrees from the source. The dial carries the full spin.
-    const yaw = .145 * Math.sin(turn * 2) + .065 * x;
-    const pitch = .045 * Math.sin(turn) - .045 * y;
-    if (relief === undefined && (yaw || pitch) && photo.naturalWidth) {
-      relief = createRelief(photo);
+    const next = Math.round(progress * 16) % 16;
+    if (next !== view) {
+      view = next;
+      if (view) {
+        sheet.style.transform = `translate(${-(view % 4) * 25}%, ${-Math.floor(view / 4) * 25}%)`;
+        host.dataset.view = String(view);
+      } else {
+        delete host.dataset.view;
+      }
     }
-    relief?.draw(yaw, pitch);
     dial.style.transform = `rotate(${-progress * 360}deg)`;
     lens.style.scale = String(1 - progress * 0.46);
   }
 
-  // Ease wheel steps and cap the turn rate on large scroll jumps. No idle loop.
+  // Ease the dial continuously and cap travel so a wheel jump cannot skip views.
   function tick(time) {
     frame = 0;
-    const dt = previousTime ? Math.min(48, time - previousTime) : 16;
+    const dt = previousTime ? Math.min(40, time - previousTime) : 16;
     previousTime = time;
-    const ease = (from, to) => {
-      const step = (to - from) * (1 - Math.exp(-dt / 65));
-      return Math.abs(to - from) < .0005 ? to : from + Math.max(-dt / 430, Math.min(dt / 430, step));
-    };
-    progress = ease(progress, goal);
-    x = ease(x, targetX);
-    y = ease(y, targetY);
-    if (progress === goal && x === targetX && y === targetY) previousTime = 0;
-    else frame = requestAnimationFrame(tick);
+    const step = (goal - progress) * (1 - Math.exp(-dt / 65));
+    progress += Math.max(-dt / 650, Math.min(dt / 650, step));
+    if (Math.abs(goal - progress) < .0005) {
+      progress = goal;
+      previousTime = 0;
+    } else {
+      frame = requestAnimationFrame(tick);
+    }
     render();
   }
   function sync() {
@@ -44,8 +49,6 @@ export function mountPortraitMotion(lens) {
     frame = previousTime = 0;
     range = Math.max(1, Math.round(lens.offsetWidth * 0.49));
     progress = goal = position();
-    x = targetX;
-    y = targetY;
     render();
   }
   function scroll() {
@@ -54,27 +57,26 @@ export function mountPortraitMotion(lens) {
     goal = next;
     if (!frame) frame = requestAnimationFrame(tick);
   }
-  function point(event) {
-    [targetX, targetY] = event.detail || [0, 0];
-    if (!frame) frame = requestAnimationFrame(tick);
-  }
 
   const resize = typeof ResizeObserver === "function" ? new ResizeObserver(sync) : null;
-  sync();
-  resize?.observe(lens);
-  if (!resize) window.addEventListener("resize", sync);
-  photo.addEventListener("load", sync);
-  window.addEventListener("scroll", scroll, { passive: true });
-  hero.addEventListener("portfolio:point", point);
+  sheet.src = "/cyber/aamir-turn.webp";
+  sheet.decode().then(() => {
+    if (disposed || sheet.naturalWidth !== sheet.naturalHeight || !sheet.naturalWidth) return;
+    host.append(sheet);
+    sync();
+    resize?.observe(lens);
+    if (!resize) window.addEventListener("resize", sync);
+    window.addEventListener("scroll", scroll, { passive: true });
+  }).catch(() => { /* The front portrait remains visible when the sheet is offline. */ });
 
   return () => {
-    photo.removeEventListener("load", sync);
-    hero.removeEventListener("portfolio:point", point);
+    disposed = true;
     window.removeEventListener("scroll", scroll);
     window.removeEventListener("resize", sync);
     resize?.disconnect();
     cancelAnimationFrame(frame);
-    relief?.dispose();
+    sheet.remove();
+    delete host.dataset.view;
     dial.style.removeProperty("transform");
     lens.style.removeProperty("scale");
   };

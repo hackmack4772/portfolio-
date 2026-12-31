@@ -155,8 +155,8 @@ export function Home() {
               <span className="p-dial-beacon" />
             </div>
             <div className="p-portrait-turn">
-              <img src="/cyber/aamir-portrait.webp" width="540" height="540"
-                alt={`Photograph of ${name} in a blue polo`} fetchPriority="high" />
+              <img src="/cyber/aamir-headset.webp" width="640" height="640"
+                alt={`Portrait of ${name} wearing headphones and a black hoodie`} fetchPriority="high" />
             </div>
           </div>
           <HeroOrbit />

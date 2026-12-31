@@ -81,8 +81,8 @@ test('theme persists; offline documents still have content', async ({page,contex
 test('sci-fi artwork and console preserve accessibility and navigation', async ({page}) => {
   await page.addInitScript(()=>localStorage.setItem('theme','dark'));
   await page.goto('/');
-  await expect(page.locator('.p-hero-scene img')).toBeVisible();
-  expect(await page.locator('.p-hero-scene img').evaluate(img=>img.complete && img.naturalWidth>0)).toBeTruthy();
+  await expect(page.locator('.p-hero-scene img:first-child')).toBeVisible();
+  expect(await page.locator('.p-hero-scene img:first-child').evaluate(img=>img.complete && img.naturalWidth>0)).toBeTruthy();
   const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
   expect(result.violations).toEqual([]);
   const trigger=page.getByRole('button',{name:'Open portfolio terminal'});
@@ -149,7 +149,7 @@ test('reduced motion and small screens skip the optional desktop orbit', async (
   await page.reload();
   await expect(page.locator('.p-orbit-slot')).toBeHidden();
   await page.mouse.move(200,250);
-  await expect(page.locator('.p-hero-scene img')).toBeVisible();
+  await expect(page.locator('.p-hero-scene img:first-child')).toBeVisible();
   expect(optional).toHaveLength(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
@@ -159,10 +159,10 @@ for (const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,56
     await page.setViewportSize({width,height});
     await page.addInitScript(()=>localStorage.setItem('theme','dark'));
     await page.goto('/');
-    const portrait=page.locator('.p-lens img');
+    const portrait=page.locator('.p-lens img:first-child');
     await portrait.evaluate(img=>img.decode());
-    expect(await portrait.evaluate(img=>img.naturalWidth)).toBe(540);
-    expect(await portrait.evaluate(img=>new URL(img.currentSrc).pathname)).toBe("/cyber/aamir-portrait.webp");
+    expect(await portrait.evaluate(img=>img.naturalWidth)).toBe(640);
+    expect(await portrait.evaluate(img=>new URL(img.currentSrc).pathname)).toBe("/cyber/aamir-headset.webp");
     const photo=await portrait.boundingBox();
     const terminal=await page.locator('.p-hero-code').boundingBox();
     const hero=await page.locator('.p-hero').boundingBox();
@@ -202,65 +202,68 @@ test('cyberpunk artwork is served on the About page and the plain portrait is re
 
 
 for (const width of [390, 1440]) {
-  test(`real portrait tilts and returns to the photo on scroll at ${width}px`, async ({page}) => {
+  test(`portrait rotates through both profiles and rear in both directions at ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height: 850});
     await page.emulateMedia({reducedMotion:'no-preference'});
-    const oldArt = [];
-    page.on('request',req=>{ if (/aamir-(360|front)\.webp/.test(req.url())) oldArt.push(req.url()); });
     await page.goto('/');
     const lens = page.locator('.p-lens');
-    const photo = lens.locator('img');
-    const canvas = lens.locator('canvas');
+    const host = lens.locator('.p-portrait-turn');
+    const photo = host.locator('img:first-child');
+    const sheet = host.locator('.p-turn-sheet');
     await photo.evaluate(img=>img.decode());
+    await expect(sheet).toHaveCount(1);
+    expect(await sheet.evaluate(img=>[img.naturalWidth,img.naturalHeight])).toEqual([1648,1648]);
     const range = Math.round(await lens.evaluate(el=>el.offsetWidth) * .49);
     const height = await page.evaluate(()=>document.documentElement.scrollHeight);
-    const gpu = await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl'));
-    await expect(lens.locator('.p-dial')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
-    await expect(canvas).toHaveCount(0);
     for (const quarter of [1,2,3,4,3,2,1,0]) {
       const y = Math.round(range * quarter / 4);
       await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}), y);
       await expect.poll(()=>lens.locator('.p-dial').evaluate(el=>
         -parseFloat(el.style.transform.slice(7)))).toBeCloseTo(360*y/range, 2);
-      if (gpu && quarter > 0 && quarter < 4) {
-        await expect(canvas).toBeVisible();
+      if (quarter > 0 && quarter < 4) {
+        await expect(sheet).toBeVisible();
         await expect(photo).toHaveCSS('opacity','0');
-        const yaw = await canvas.evaluate(el=>{
-          const gl = el.getContext('webgl');
-          const program = gl.getParameter(gl.CURRENT_PROGRAM);
-          return gl.getUniform(program, gl.getUniformLocation(program,'angle'))[0];
-        });
-        expect(yaw).toBeCloseTo(.145*Math.sin(2*Math.PI*y/range), 2);
+        const box = await sheet.boundingBox();
+        const crop = await photo.boundingBox();
+        expect(Math.abs(box.y + quarter*crop.height - crop.y)).toBeLessThan(1);
+        expect(Math.abs(box.x - crop.x)).toBeLessThan(1);
+        expect(Math.abs(box.width/4 - crop.width)).toBeLessThan(1);
       } else {
         await expect(photo).toHaveCSS('opacity','1');
-        await expect(canvas).toBeHidden();
+        await expect(sheet).toBeHidden();
       }
       const box = await lens.boundingBox();
       if (width <= 700) expect(Math.abs(box.x + box.width/2 - width/2)).toBeLessThan(1);
       expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBe(height);
     }
+    // Even one large jump must show every intermediate view in sequence.
+    const seen = await host.evaluate((el,y)=>new Promise(resolve=>{
+      const views = [];
+      const observer = new MutationObserver(()=>{
+        if (el.dataset.view) views.push(Number(el.dataset.view));
+        else {
+          observer.disconnect();
+          resolve(views);
+        }
+      });
+      observer.observe(el,{attributes:true,attributeFilter:['data-view']});
+      window.scrollTo({top:y,behavior:'instant'});
+    }),range);
+    expect(seen).toEqual(Array.from({length:15},(_,i)=>i+1));
     await page.emulateMedia({reducedMotion:'reduce'});
-    await expect(canvas).toHaveCount(0);
-    await page.evaluate(()=>window.scrollTo(0,100));
+    await expect(sheet).toHaveCount(0);
     await expect(lens).toHaveCSS('scale','none');
     await expect(photo).toHaveCSS('opacity','1');
-    expect(oldArt).toHaveLength(0);
   });
 }
 
-test('the original hero photo remains visible without GPU support',async({page})=>{
-  await page.addInitScript(()=>{
-    const get = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function(type,...args) {
-      return type.startsWith('webgl') ? null : get.call(this,type,...args);
-    };
-  });
+test('the front portrait survives an unavailable turn sequence',async({page})=>{
+  await page.route('**/aamir-turn.webp',route=>route.abort());
   await page.goto('/');
-  const poster = page.locator('.p-lens img');
+  const poster = page.locator('.p-lens img:first-child');
   await poster.evaluate(img=>img.decode());
-  await page.evaluate(()=>window.scrollTo(0,60));
-  await expect(page.locator('.p-lens')).not.toHaveCSS('scale','1');
-  await expect(page.locator('.p-lens canvas')).toHaveCount(0);
+  await page.evaluate(()=>window.scrollTo({top:60,behavior:'instant'}));
+  await expect(page.locator('.p-turn-sheet')).toHaveCount(0);
   await expect(poster).toHaveCSS('opacity','1');
   await expect(page.getByRole('link',{name:'Explore my work'})).toBeVisible();
 });
