@@ -17,7 +17,7 @@ export function Recruiter() {
         <div>
           <p className="p-eyebrow">Recruiter overview</p>
           <h1>{about.name}</h1>
-          <p>Full-stack software engineer · {contact.address} · {years} years full-time</p>
+          <p>Full-stack software engineer · {contact.address} · {years} years of experience</p>
         </div>
         <div className="p-actions">
           <ResumeButton />
@@ -36,7 +36,7 @@ export function Recruiter() {
         </section>
         <aside className="p-card">
           <h2>Experience</h2>
-          {about.experience.slice(0,2).map(job=><p key={job.company+job.period}>
+          {about.experience.map(job=><p key={job.company+job.period}>
             <strong>{job.position} · {job.company}</strong>{job.period}
           </p>)}
           <p className="p-brief-award"><Award size={18} aria-hidden="true"/>{award} · Comviva, Q1 FY27</p>

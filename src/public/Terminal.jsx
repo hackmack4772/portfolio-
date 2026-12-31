@@ -3,6 +3,7 @@ import { X, ArrowUpRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { usePortfolio } from "../Context/PortfolioDataContext";
 import { useDarkMode } from "../Context/DarkModeContext";
+import { experienceBio } from "../utils/experience";
 import { useExperience } from "./usePortfolioDate";
 import { plain, safeURL, text, techs, localResume, emailURL } from "./utils";
 
@@ -109,8 +110,8 @@ export default function PortfolioTerminal({ onClose }) {
           ? "Hackmack in orbit. Signal received in Bengaluru."
           : "Coffee break. The build can wait.";
         break;
-      case "whoami": result = [text(about.name), text(about.title, "Software Engineer"), years + " years full-time", text(contact.address)].join("\n"); break;
-      case "about": result = plain(about.description); break;
+      case "whoami": result = [text(about.name), text(about.title, "Software Engineer"), years + " years of experience", text(contact.address)].join("\n"); break;
+      case "about": result = experienceBio(plain(about.description), years); break;
       case "skills": result = skills.filter(s => !args.length || text(s.category).toLowerCase().includes(args.join(" ").toLowerCase())).map(s => text(s.name)).filter(Boolean).join(" · ") || "No matching skills."; break;
       case "stack": result = "Node.js · TypeScript · React · PostgreSQL · Kafka · Redis"; break;
       case "projects": {

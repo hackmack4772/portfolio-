@@ -17,7 +17,7 @@ export function HeroTerminal() {
         <span className="p-code-key">const</span>{" engineer = {\n"}
         {"  name: "}<span className="p-code-string">{JSON.stringify(text(about.name, "Aamir Saleem Lone"))}</span>{",\n"}
         {"  role: "}<span className="p-code-string">{"\"Full-Stack Engineer\""}</span>{",\n"}
-        {"  fullTime: "}<span className="p-code-number">{JSON.stringify(years + " years")}</span>{",\n"}
+        {"  experience: "}<span className="p-code-number">{JSON.stringify(years + " years")}</span>{",\n"}
         {"  location: "}<span className="p-code-string">{JSON.stringify(text(contact.address, "Bengaluru, India"))}</span>{",\n"}
         {"  stack: ["}<span className="p-code-string">{"\"React\", \"Node\", \"TS\""}</span>{"]\n};"}
       </code></pre>

@@ -1,3 +1,5 @@
+import { calculateExperience } from "../utils/experience.js";
+
 // Canonical profile from the existing CV sync script; shared by the site and sync tooling.
 export const SOCIAL = {
   github: "https://github.com/hackmack4772",
@@ -7,7 +9,7 @@ export const SOCIAL = {
 };
 
 export const SUMMARY =
-  "Software Engineer with 3+ years building enterprise-scale web applications and " +
+  `Software Engineer with ${calculateExperience().displayYears} years of experience building enterprise-scale web applications and ` +
   "distributed systems. Currently engineering a loyalty platform at Comviva serving 1M+ " +
   "users across 15-20 microservices (Node.js, TypeScript, GraphQL, PostgreSQL, Kafka, " +
   "Redis, Camunda BPM). Designed enterprise RBAC covering ~90 APIs with automated " +

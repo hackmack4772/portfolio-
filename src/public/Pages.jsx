@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { usePortfolio } from "../Context/PortfolioDataContext";
+import { experienceBio } from "../utils/experience";
 import { useExperience } from "./usePortfolioDate";
 import { HeroTerminal } from "./HeroTerminal";
 import { HeroOrbit } from "./HeroOrbit";
@@ -192,7 +193,7 @@ export function Home() {
         <div className="p-proof">
           <div>
             <strong>{displayYears}</strong>
-            <span>Years full-time experience</span>
+            <span>Years of experience</span>
           </div>
           <div>
             <strong>1M+</strong>
@@ -245,7 +246,7 @@ export function Home() {
         </figure>
         <div>
           <SectionHeading eyebrow="My journey" title="Behind the systems." />
-          <p>{plain(about.description).replace(/^Software Engineer with (?:nearly )?\d+\+? years/, `Software Engineer with ${displayYears} years of full-time experience`)}</p>
+          <p>{experienceBio(plain(about.description), displayYears)}</p>
           <Link to="/about" className="p-text-link">Read my story <ArrowRight size={17}/></Link>
         </div>
       </section>
@@ -304,10 +305,7 @@ export function About() {
         <div>
           <h2>My background</h2>
           <p>
-            {plain(about.description).replace(
-              /^Software Engineer with (?:nearly )?\d+\+? years/,
-              `Software Engineer with ${displayYears} years of full-time experience`,
-            )}
+            {experienceBio(plain(about.description), displayYears)}
           </p>
           <SocialLinks />
           <ResumeButton secondary />

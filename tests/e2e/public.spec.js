@@ -283,3 +283,23 @@ test('the selected three-quarter view and its reverse share one exact source fra
   await expect(host).toHaveCSS('scale','none');
   await expect(photo).toHaveCSS('transform','none');
 });
+
+test('total experience matches across the hero, bio, terminal and recruiter overview', async ({page})=>{
+  await page.clock.setFixedTime(new Date('2026-12-31T08:00:00Z'));
+  await page.goto('/');
+  await expect(page.locator('.p-proof strong').first()).toHaveText('4+');
+  await expect(page.locator('.p-hero-code')).toContainText('experience: "4+ years"');
+  await expect(page.locator('#journey')).toContainText('4+ years of experience');
+  await page.getByLabel('Open portfolio terminal').click();
+  const input=page.getByLabel('Terminal command');
+  for (const command of ['whoami','about']) {
+    await input.fill(command);
+    await input.press('Enter');
+  }
+  await expect(page.getByRole('log')).toContainText(/4\+ years of experience[\s\S]+4\+ years of experience/);
+  await page.goto('/about');
+  await expect(page.locator('.p-about-grid')).toContainText('4+ years of experience');
+  await page.goto('/recruiter');
+  await expect(page.locator('.p-brief')).toContainText('4+ years of experience');
+  await expect(page.locator('.p-brief')).toContainText('Full Stack Intern');
+});
