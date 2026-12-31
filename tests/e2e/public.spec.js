@@ -161,9 +161,9 @@ for (const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,56
     await page.goto('/');
     const portrait=page.locator('.p-lens img:first-child');
     await portrait.evaluate(img=>img.decode());
-    expect(await portrait.evaluate(img=>img.naturalWidth)).toBe(640);
-    expect(await portrait.evaluate(img=>new URL(img.currentSrc).pathname)).toBe("/cyber/aamir-headset.webp");
-    const photo=await portrait.boundingBox();
+    expect(await portrait.evaluate(img=>img.naturalWidth)).toBe(1254);
+    expect(await portrait.evaluate(img=>new URL(img.currentSrc).pathname)).toBe("/cyber/aamir-right.webp");
+    const photo=await page.locator('.p-portrait-turn').boundingBox();
     const terminal=await page.locator('.p-hero-code').boundingBox();
     const hero=await page.locator('.p-hero').boundingBox();
     expect(Math.abs(photo.width-photo.height)).toBeLessThan(2);
@@ -212,7 +212,7 @@ for (const width of [390, 1440]) {
     const sheet = host.locator('.p-turn-sheet');
     await photo.evaluate(img=>img.decode());
     await expect(sheet).toHaveCount(1);
-    expect(await sheet.evaluate(img=>[img.naturalWidth,img.naturalHeight])).toEqual([1648,1648]);
+    expect(await sheet.evaluate(img=>[img.naturalWidth,img.naturalHeight])).toEqual([1254,1254]);
     const range = Math.round(await lens.evaluate(el=>el.offsetWidth) * .49);
     const height = await page.evaluate(()=>document.documentElement.scrollHeight);
     for (const quarter of [1,2,3,4,3,2,1,0]) {
@@ -220,18 +220,16 @@ for (const width of [390, 1440]) {
       await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}), y);
       await expect.poll(()=>lens.locator('.p-dial').evaluate(el=>
         -parseFloat(el.style.transform.slice(7)))).toBeCloseTo(360*y/range, 2);
-      if (quarter > 0 && quarter < 4) {
-        await expect(sheet).toBeVisible();
-        await expect(photo).toHaveCSS('opacity','0');
-        const box = await sheet.boundingBox();
-        const crop = await photo.boundingBox();
-        expect(Math.abs(box.y + quarter*crop.height - crop.y)).toBeLessThan(1);
-        expect(Math.abs(box.x - crop.x)).toBeLessThan(1);
-        expect(Math.abs(box.width/4 - crop.width)).toBeLessThan(1);
-      } else {
-        await expect(photo).toHaveCSS('opacity','1');
-        await expect(sheet).toBeHidden();
-      }
+      const left = quarter === 3;
+      await expect(photo).toHaveCSS('opacity',left ? '0' : '1');
+      await expect(sheet).toHaveCSS('visibility',left ? 'visible' : 'hidden');
+      const image = await (left ? sheet : photo).boundingBox();
+      const crop = await host.boundingBox();
+      // The middle cell contains a profile, the bottom-right cell the rear.
+      const cell = [0,1,2,1,0][quarter];
+      expect(Math.abs(image.x + (cell+.5)*image.width/3 - (crop.x+crop.width/2))).toBeLessThan(1);
+      expect(Math.abs(image.y + (cell+.5)*image.height/3 - (crop.y+crop.height/2))).toBeLessThan(1);
+      expect(Math.abs(image.width/3 - crop.width)).toBeLessThan(5);
       const box = await lens.boundingBox();
       if (width <= 700) expect(Math.abs(box.x + box.width/2 - width/2)).toBeLessThan(1);
       expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBe(height);
@@ -258,7 +256,7 @@ for (const width of [390, 1440]) {
 }
 
 test('the front portrait survives an unavailable turn sequence',async({page})=>{
-  await page.route('**/aamir-turn.webp',route=>route.abort());
+  await page.route('**/aamir-left.webp',route=>route.abort());
   await page.goto('/');
   const poster = page.locator('.p-lens img:first-child');
   await poster.evaluate(img=>img.decode());

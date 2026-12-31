@@ -1,9 +1,10 @@
-// A single 4x4 sheet runs clockwise from the front through both profiles.
-// Keep the higher-resolution front portrait for first paint and both endpoints.
+// Two 3x3 sheets share their front and rear endpoints. Show all nine
+// original views first, then read the other seven in reverse for a full turn.
 export function mountPortraitMotion(lens) {
   if (navigator.connection?.saveData) return;
   const host = lens.querySelector(".p-portrait-turn");
   const dial = lens.querySelector(".p-dial");
+  const primary = host.querySelector("img");
   const sheet = new Image();
   sheet.className = "p-turn-sheet";
   sheet.alt = "";
@@ -18,12 +19,12 @@ export function mountPortraitMotion(lens) {
     const next = Math.round(progress * 16) % 16;
     if (next !== view) {
       view = next;
-      if (view) {
-        sheet.style.transform = `translate(${-(view % 4) * 25}%, ${-Math.floor(view / 4) * 25}%)`;
-        host.dataset.view = String(view);
-      } else {
-        delete host.dataset.view;
-      }
+      const cell = view <= 8 ? view : 16 - view;
+      const image = view <= 8 ? primary : sheet;
+      image.style.transform = `translate(${-(cell % 3) * 100 / 3}%, ${-Math.floor(cell / 3) * 100 / 3}%)`;
+      host.classList.toggle("p-show-left", view > 8);
+      if (view) host.dataset.view = String(view);
+      else delete host.dataset.view;
     }
     dial.style.transform = `rotate(${-progress * 360}deg)`;
     lens.style.scale = String(1 - progress * 0.46);
@@ -59,7 +60,7 @@ export function mountPortraitMotion(lens) {
   }
 
   const resize = typeof ResizeObserver === "function" ? new ResizeObserver(sync) : null;
-  sheet.src = "/cyber/aamir-turn.webp";
+  sheet.src = "/cyber/aamir-left.webp";
   sheet.decode().then(() => {
     if (disposed || sheet.naturalWidth !== sheet.naturalHeight || !sheet.naturalWidth) return;
     host.append(sheet);
@@ -76,6 +77,8 @@ export function mountPortraitMotion(lens) {
     resize?.disconnect();
     cancelAnimationFrame(frame);
     sheet.remove();
+    primary.style.removeProperty("transform");
+    host.classList.remove("p-show-left");
     delete host.dataset.view;
     dial.style.removeProperty("transform");
     lens.style.removeProperty("scale");
