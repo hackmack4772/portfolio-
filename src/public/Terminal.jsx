@@ -78,7 +78,7 @@ export default function PortfolioTerminal({ onClose }) {
         if (!route) { result = "Available pages: " + Object.keys(routes).join(", "); break; }
         onClose(); navigate(route); return;
       }
-      case "resume": window.open(safeURL(contact.resumeURL) || localResume, "_blank", "noopener,noreferrer"); result = "Résumé opened."; break;
+      case "resume": window.open(localResume, "_blank", "noopener,noreferrer"); result = "Résumé opened."; break;
       case "open": {
         const key = args[0] === "x" ? "twitter" : args[0];
         if(key === "email") { window.location.href = emailURL(contact.email); result = "Opening email client."; break; }

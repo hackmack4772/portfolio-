@@ -37,15 +37,11 @@ export function Button({ to, href, children, secondary = false, ...props }) {
   );
 }
 export function ResumeButton({ secondary = false }) {
-  const { contact } = usePortfolio();
-  const remote = safeURL(contact.resumeURL);
   return (
     <Button
-      href={remote || pdf}
+      href={pdf}
       secondary={secondary}
-      download={remote ? undefined : "Aamir_Saleem_Lone_Resume.pdf"}
-      target={remote ? "_blank" : undefined}
-      rel={remote ? "noopener noreferrer" : undefined}
+      download="Aamir_Saleem_Lone_Resume.pdf"
     >
       <Download size={17} /> Download résumé
     </Button>

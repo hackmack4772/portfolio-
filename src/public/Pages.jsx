@@ -416,7 +416,7 @@ export function Resume() {
       <div className="p-actions">
         <ResumeButton />
         <Button
-          href={remote || localResume}
+          href={localResume}
           target="_blank"
           rel="noopener noreferrer"
           secondary
@@ -426,10 +426,10 @@ export function Resume() {
         {remote && (
           <a
             className="p-text-link"
-            href={localResume}
-            download="Aamir_Saleem_Lone_Resume.pdf"
+            href={remote}
+            target="_blank" rel="noopener noreferrer"
           >
-            Local PDF copy
+            External document
           </a>
         )}
       </div>

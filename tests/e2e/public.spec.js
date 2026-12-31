@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 const routes = ['/', '/projects', '/about', '/resume', '/education', '/contact'];
@@ -49,6 +50,14 @@ test('résumé download and contact form mock', async ({page}) => {
   await page.getByRole('link',{name:'Download résumé'}).first().click();
   const download=await downloadPromise;
   expect(download.suggestedFilename()).toBe('Aamir_Saleem_Lone_Resume.pdf');
+  const source = await readFile("src/Assets/resume.pdf");
+  expect((await readFile(await download.path())).equals(source)).toBe(true);
+  const pdf = await page.getByRole("link",{name:"Open PDF"}).getAttribute("href");
+  expect((await (await page.request.get(pdf)).body()).equals(source)).toBe(true);
+  for (const url of ["/", "/about", "/resume"]) {
+    await page.goto(url);
+    await expect(page.getByRole("link",{name:"Download résumé"})).toHaveAttribute("href",pdf);
+  }
   await page.route('https://api.emailjs.com/**', route=>route.fulfill({status:200,body:'OK'}));
   await page.goto('/contact');
   await page.getByLabel('Name',{exact:true}).fill('QA Tester');
