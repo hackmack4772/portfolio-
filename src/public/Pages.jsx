@@ -513,8 +513,11 @@ export function Education() {
 }
 export function Contact() {
   const { contact } = usePortfolio();
-  const [state, setState] = useState("idle"),
+  const [state, setState] = useState("initializing"),
     [error, setError] = useState("");
+  // The static page must never submit the visitor's draft before React takes over.
+  const ready = state !== "initializing";
+  useEffect(() => setState("idle"), []);
   const busy = useRef(false);
   const form = useRef(null);
   const fields = [
@@ -525,7 +528,7 @@ export function Contact() {
   ];
   const submit = async (e) => {
     e.preventDefault();
-    if (busy.current) return;
+    if (!ready || busy.current) return;
     setError("");
     const values = new FormData(e.currentTarget);
     if (
@@ -578,7 +581,7 @@ export function Contact() {
             <Mail size={18} />{" "}
             <a href={emailURL(contact.email)}>{text(contact.email)}</a>
           </p>
-          <CopyEmail email={text(contact.email)} />
+          {ready && <CopyEmail email={text(contact.email)} />}
           <p>
             <MapPin size={18} /> {text(contact.address)}
           </p>
@@ -586,7 +589,7 @@ export function Contact() {
         </section>
         <section className="p-card">
           <h2>Send a message</h2>
-          <form ref={form} onSubmit={submit} className="p-form">
+          <form method="post" ref={form} onSubmit={submit} className="p-form">
             {fields.map(([name, label, type, auto, max]) => (
               <label key={name} htmlFor={name}>
                 {label}
@@ -594,6 +597,7 @@ export function Contact() {
                   <textarea
                     id={name}
                     name={name}
+                    disabled={!ready}
                     required
                     rows={5}
                     minLength={10}
@@ -603,6 +607,7 @@ export function Contact() {
                   <input
                     id={name}
                     name={name}
+                    disabled={!ready}
                     type={type}
                     autoComplete={auto}
                     required
@@ -623,10 +628,16 @@ export function Contact() {
                   ? "Sending your message…"
                   : ""}
             </p>
-            <Button type="submit" disabled={state === "sending"}>
-              {state === "sending" ? "Sending…" : "Send message"}{" "}
-              <ArrowRight size={17} />
-            </Button>
+            {ready ? (
+              <Button type="submit" disabled={state === "sending"}>
+                {state === "sending" ? "Sending…" : "Send message"}{" "}
+                <ArrowRight size={17} />
+              </Button>
+            ) : (
+              <Button href={emailURL(contact.email)}>
+                Email me directly <Mail size={17} />
+              </Button>
+            )}
           </form>
         </section>
       </div>
