@@ -5,7 +5,7 @@ import { findStudy } from "./caseStudies";
 import { CaseStudy } from "./CaseStudy";
 import { EngineeringLab } from "./EngineeringLab";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigationType, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -326,12 +326,38 @@ export function About() {
 }
 export function Projects() {
   const { projects } = usePortfolio();
-  const [search, setSearch] = useState(""),
-    [category, setCategory] = useState("all"),
-    [sort, setSort] = useState("featured");
+  const [params, setParams] = useSearchParams();
+  // The static HTML always contains the full list, even for shared search URLs.
+  const [ready, setReady] = useState(false);
+  const [search, setSearch] = useState("");
+  const navigation = useNavigationType();
+  useEffect(() => {
+    // Keep typing synchronous while the router replaces the URL in a transition.
+    if (!ready || navigation !== "REPLACE") setSearch(params.get("q") ?? "");
+    setReady(true);
+  }, [navigation, params, ready]);
   const categories = [
     ...new Set(projects.map((p) => text(p.category)).filter(Boolean)),
   ].sort();
+  const canSortByDate = projects.length > 1 && projects.every(p => dateValue(p.date) > 0);
+  const chosen = ready ? params.get("category") : null;
+  const category = categories.includes(chosen) ? chosen : "all";
+  const order = ready ? params.get("sort") : null;
+  const sort = order === "title" || (canSortByDate && order === "date") ? order : "featured";
+
+  function updateFilters(changes) {
+    const next = new URLSearchParams(params);
+    if ("q" in changes) setSearch(changes.q);
+    else if (search) next.set("q", search);
+    else next.delete("q");
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    // Searching should not add a browser history entry for every keystroke.
+    setParams(next, { replace: Object.keys(changes).length === 1 && "q" in changes });
+  }
+
   const filtered = useMemo(() => {
     let list = projects.filter(
       (p) =>
@@ -361,7 +387,7 @@ export function Projects() {
           <input
             type="search"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => updateFilters({q: e.target.value})}
             placeholder="Search by name or technology"
           />
         </label>
@@ -369,7 +395,7 @@ export function Projects() {
           Category
           <select
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            onChange={(e) => updateFilters({category: e.target.value === "all" ? "" : e.target.value})}
           >
             <option value="all">All categories</option>
             {categories.map((c) => (
@@ -379,10 +405,10 @@ export function Projects() {
         </label>
         <label>
           Sort
-          <select value={sort} onChange={(e) => setSort(e.target.value)}>
+          <select value={sort} onChange={(e) => updateFilters({sort: e.target.value === "featured" ? "" : e.target.value})}>
             <option value="featured">Default</option>
             <option value="title">Name A–Z</option>
-            <option value="date">Newest first</option>
+            {canSortByDate && <option value="date">Newest first</option>}
           </select>
         </label>
       </div>
@@ -397,11 +423,7 @@ export function Projects() {
           <p>Try a different search or category.</p>
           <Button
             secondary
-            onClick={() => {
-              setSearch("");
-              setCategory("all");
-              setSort("featured");
-            }}
+            onClick={() => updateFilters({q: "", category: "", sort: ""})}
           >
             Clear filters
           </Button>
