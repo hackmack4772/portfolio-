@@ -208,11 +208,10 @@ for (const width of [390, 1440]) {
     await page.goto('/');
     const lens = page.locator('.p-lens');
     const host = lens.locator('.p-portrait-turn');
-    const photo = host.locator('img:first-child');
-    const sheet = host.locator('.p-turn-sheet');
+    const photo = host.locator('img');
+    await expect(photo).toHaveCount(1);
     await photo.evaluate(img=>img.decode());
-    await expect(sheet).toHaveCount(1);
-    expect(await sheet.evaluate(img=>[img.naturalWidth,img.naturalHeight])).toEqual([1254,1254]);
+    await expect(photo).toHaveAttribute('src','/cyber/aamir-right.webp');
     const range = Math.round(await lens.evaluate(el=>el.offsetWidth) * .49);
     const height = await page.evaluate(()=>document.documentElement.scrollHeight);
     for (const quarter of [1,2,3,4,3,2,1,0]) {
@@ -221,9 +220,9 @@ for (const width of [390, 1440]) {
       await expect.poll(()=>lens.locator('.p-dial').evaluate(el=>
         -parseFloat(el.style.transform.slice(7)))).toBeCloseTo(360*y/range, 2);
       const left = quarter === 3;
-      await expect(photo).toHaveCSS('opacity',left ? '0' : '1');
-      await expect(sheet).toHaveCSS('visibility',left ? 'visible' : 'hidden');
-      const image = await (left ? sheet : photo).boundingBox();
+      await expect(host).toHaveCSS('scale',left ? '-1 1' : 'none');
+      await expect(photo).toHaveAttribute('src','/cyber/aamir-right.webp');
+      const image = await photo.boundingBox();
       const crop = await host.boundingBox();
       // The middle cell contains a profile, the bottom-right cell the rear.
       const cell = [0,1,2,1,0][quarter];
@@ -249,19 +248,34 @@ for (const width of [390, 1440]) {
     }),range);
     expect(seen).toEqual(Array.from({length:15},(_,i)=>i+1));
     await page.emulateMedia({reducedMotion:'reduce'});
-    await expect(sheet).toHaveCount(0);
+    await expect(host).toHaveCSS('scale','none');
+    await expect(photo).toHaveCSS('transform','none');
     await expect(lens).toHaveCSS('scale','none');
     await expect(photo).toHaveCSS('opacity','1');
   });
 }
 
-test('the front portrait survives an unavailable turn sequence',async({page})=>{
-  await page.route('**/aamir-left.webp',route=>route.abort());
+test('the selected three-quarter view and its reverse share one exact source frame',async({page})=>{
+  const sources = [];
+  page.on('request',req=>{
+    if (/\/cyber\/aamir-.*\.webp/.test(req.url())) sources.push(new URL(req.url()).pathname);
+  });
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await page.goto('/');
-  const poster = page.locator('.p-lens img:first-child');
-  await poster.evaluate(img=>img.decode());
-  await page.evaluate(()=>window.scrollTo({top:60,behavior:'instant'}));
-  await expect(page.locator('.p-turn-sheet')).toHaveCount(0);
-  await expect(poster).toHaveCSS('opacity','1');
-  await expect(page.getByRole('link',{name:'Explore my work'})).toBeVisible();
+  const host = page.locator('.p-portrait-turn');
+  const photo = host.locator('img');
+  const range = await page.locator('.p-lens').evaluate(el=>Math.round(el.offsetWidth*.49));
+  const transforms = [];
+  for (const view of [3,13]) {
+    await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),Math.round(range*view/16));
+    await expect(host).toHaveAttribute('data-view',String(view));
+    await expect(host).toHaveCSS('scale',view===3 ? 'none' : '-1 1');
+    transforms.push(await photo.evaluate(img=>img.style.transform));
+  }
+  expect(transforms[0]).toMatch(/translate\(0%, -33\.33/);
+  expect(transforms[1]).toBe(transforms[0]);
+  expect(sources).toEqual(['/cyber/aamir-right.webp']);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(host).toHaveCSS('scale','none');
+  await expect(photo).toHaveCSS('transform','none');
 });

@@ -1,16 +1,11 @@
-// Two 3x3 sheets share their front and rear endpoints. Show all nine
-// original views first, then read the other seven in reverse for a full turn.
+// Only the approved 3x3 portrait is used. Mirror its seven intermediate
+// frames on the far side of the turn to preserve the same face and haircut.
 export function mountPortraitMotion(lens) {
   if (navigator.connection?.saveData) return;
   const host = lens.querySelector(".p-portrait-turn");
   const dial = lens.querySelector(".p-dial");
-  const primary = host.querySelector("img");
-  const sheet = new Image();
-  sheet.className = "p-turn-sheet";
-  sheet.alt = "";
-  sheet.fetchPriority = "low";
+  const image = host.querySelector("img");
   let range, goal, progress;
-  let disposed = false;
   let view = 0;
   let frame = 0, previousTime = 0;
 
@@ -20,7 +15,6 @@ export function mountPortraitMotion(lens) {
     if (next !== view) {
       view = next;
       const cell = view <= 8 ? view : 16 - view;
-      const image = view <= 8 ? primary : sheet;
       image.style.transform = `translate(${-(cell % 3) * 100 / 3}%, ${-Math.floor(cell / 3) * 100 / 3}%)`;
       host.classList.toggle("p-show-left", view > 8);
       if (view) host.dataset.view = String(view);
@@ -60,24 +54,17 @@ export function mountPortraitMotion(lens) {
   }
 
   const resize = typeof ResizeObserver === "function" ? new ResizeObserver(sync) : null;
-  sheet.src = "/cyber/aamir-left.webp";
-  sheet.decode().then(() => {
-    if (disposed || sheet.naturalWidth !== sheet.naturalHeight || !sheet.naturalWidth) return;
-    host.append(sheet);
-    sync();
-    resize?.observe(lens);
-    if (!resize) window.addEventListener("resize", sync);
-    window.addEventListener("scroll", scroll, { passive: true });
-  }).catch(() => { /* The front portrait remains visible when the sheet is offline. */ });
+  sync();
+  resize?.observe(lens);
+  if (!resize) window.addEventListener("resize", sync);
+  window.addEventListener("scroll", scroll, { passive: true });
 
   return () => {
-    disposed = true;
     window.removeEventListener("scroll", scroll);
     window.removeEventListener("resize", sync);
     resize?.disconnect();
     cancelAnimationFrame(frame);
-    sheet.remove();
-    primary.style.removeProperty("transform");
+    image.style.removeProperty("transform");
     host.classList.remove("p-show-left");
     delete host.dataset.view;
     dial.style.removeProperty("transform");
