@@ -168,3 +168,29 @@ test("recruiter view is shareable and uses the same résumé", async({page})=>{
   await page.getByRole("link",{name:"Explore project case studies"}).click();
   await expect(page).toHaveURL(/\/projects$/);
 });
+
+test("terminal completes commands, restores drafts and downloads the new PDF",async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/");
+  await page.getByLabel("Open portfolio terminal").click();
+  const input=page.getByLabel("Terminal command");
+  await input.fill("arch");
+  await input.press("Tab");
+  await expect(input).toHaveValue("architecture");
+  await input.press("Enter");
+  await expect(page.getByRole("log")).toContainText("Request → Policy → Verify");
+  await input.fill("draft");
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("architecture");
+  await input.press("ArrowDown");
+  await expect(input).toHaveValue("draft");
+  await input.fill("down");
+  await input.press("Tab");
+  const [file]=await Promise.all([page.waitForEvent("download"),input.press("Enter")]);
+  expect(file.suggestedFilename()).toBe("Aamir_Saleem_Lone_Resume.pdf");
+  expect(new URL(file.url()).pathname).toBe(await page.locator(".p-hero a[download]").getAttribute("href"));
+  await input.fill("goto rec");
+  await input.press("Tab");
+  await input.press("Enter");
+  await expect(page).toHaveURL(/\/recruiter$/);
+});

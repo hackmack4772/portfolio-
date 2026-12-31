@@ -6,8 +6,22 @@ import { useDarkMode } from "../Context/DarkModeContext";
 import { useExperience } from "./usePortfolioDate";
 import { plain, safeURL, text, techs, localResume, emailURL } from "./utils";
 
-const routes = { home: "/", about: "/about", projects: "/projects", education: "/education", resume: "/resume", contact: "/contact" };
+import { findStudy } from "./caseStudies";
+import { award } from "../data/recognition";
+
+const routes = { recruiter: "/recruiter", home: "/", about: "/about", projects: "/projects", education: "/education", resume: "/resume", contact: "/contact" };
+const shortcuts = ["help", "whoami", "projects", "architecture"];
+const completions = [
+  ...shortcuts, "skills", "education", "about", "experience", "contact", "stack",
+  "awards", "resume", "download resume", "theme", "clear", "exit",
+  ...Object.keys(routes).map(name => "goto " + name),
+  ...["github", "linkedin", "x", "instagram", "email"].map(name => "open " + name),
+];
 const help = [
+  "Tab completes a single match. ↑ and ↓ recall commands.",
+  "architecture [n]   Explore a project flow",
+  "awards             Recognition at Comviva",
+  "download resume    Save the PDF",
   "whoami         Name, role and experience",
   "about          Professional overview",
   "skills         Technical toolkit",
@@ -32,9 +46,13 @@ export default function PortfolioTerminal({ onClose }) {
   const input = useRef(null);
   const output = useRef(null);
   const [command, setCommand] = useState("");
+  const prefix = command.trimStart().toLowerCase();
+  const matches = prefix ? completions.filter(item => item.startsWith(prefix)) : [];
+  const suggestions = matches.length ? matches.slice(0, 4) : shortcuts;
+  const draft = useRef("");
   const [history, setHistory] = useState([]);
   const [position, setPosition] = useState(0);
-  const [lines, setLines] = useState([{ command: "", result: "HACKMACK // PORTFOLIO CONSOLE\nType help to explore. This terminal reads portfolio data; it does not run shell commands." }]);
+  const [lines, setLines] = useState([{ command: "", result: "HACKMACK // PORTFOLIO CONSOLE\nType help to explore. Press Tab to complete a single match. Only portfolio commands are available." }]);
   useEffect(() => {
     const dialog = ref.current;
     const trigger = document.activeElement;
@@ -55,6 +73,7 @@ export default function PortfolioTerminal({ onClose }) {
     const name = verb.toLowerCase();
     setHistory(prev => [...prev, value].slice(-50));
     setPosition(0);
+    draft.current = "";
     setCommand("");
     let result;
     switch (name) {
@@ -68,6 +87,32 @@ export default function PortfolioTerminal({ onClose }) {
         const n = Number(args[0]);
         const p = projects[n - 1];
         result = args.length ? (p ? [p.title, plain(p.description), techs(p.technologies).join(" · ")].join("\n") : "Choose a valid project number.") : projects.map((item, i) => `${i+1}. ${text(item.title)}`).join("\n");
+        break;
+      }
+      case "awards": result = award + " · Comviva · Q1 FY27"; break;
+      case "architecture": {
+        const available = projects.map((project, index) => ({
+          project, number: index + 1, study: findStudy(project.title)
+        })).filter(item => item.study);
+        const choice = args.length ? available.find(item => item.number === Number(args[0])) : available[0];
+        const menu = available.map(item => "architecture " + item.number + " · " + item.project.title);
+        result = [
+          ...(choice ? [
+            choice.project.title + " — illustrative flow",
+            choice.study.flow.map(([label]) => label).join(" → "),
+            choice.study.outcome,
+          ] : ["No walkthrough available for this selection."]),
+          ...menu,
+        ].join("\n");
+        break;
+      }
+      case "download": {
+        if (args.join(" ").toLowerCase() !== "resume") { result = "Try download resume"; break; }
+        const link = document.createElement("a");
+        link.href = localResume;
+        link.download = "Aamir_Saleem_Lone_Resume.pdf";
+        link.click();
+        result = "Résumé download requested.";
         break;
       }
       case "experience": result = about.experience.map(e => [e.position, e.company, e.period].filter(Boolean).join(" · ")).join("\n"); break;
@@ -107,16 +152,24 @@ export default function PortfolioTerminal({ onClose }) {
           {lines.map((line,i)=><div key={i} className="p-terminal-entry">{line.command && <p className="p-command-line">$ {line.command}</p>}<pre>{line.result}</pre></div>)}
         </div>
         <div className="p-terminal-commands" aria-label="Suggested commands">
-          {["help","whoami","projects","skills"].map(value=><button key={value} type="button" onClick={()=>{run(value);input.current?.focus();}}>{value}</button>)}
+          {suggestions.map(value=><button key={value} type="button" onClick={()=>{run(value);input.current?.focus();}}>{value}</button>)}
         </div>
         <form className="p-terminal-input" onSubmit={e=>{e.preventDefault();run(command);}}>
           <span aria-hidden="true">hackmack:~$</span>
-          <input ref={input} aria-label="Terminal command" value={command} maxLength={200} onChange={e=>setCommand(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="help"
+          <input ref={input} aria-label="Terminal command" value={command} maxLength={200} onChange={e=>{setCommand(e.target.value);setPosition(0);}} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="help"
             onKeyDown={e=>{
+              if (e.nativeEvent.isComposing) return;
+              if (e.key === "Tab" && !e.shiftKey && matches.length === 1 && command !== matches[0]) {
+                e.preventDefault();
+                setCommand(matches[0]);
+                setPosition(0);
+                return;
+              }
               if(e.key==="ArrowUp" || e.key==="ArrowDown"){
                 e.preventDefault();
+                if (!position) draft.current = command;
                 const next=Math.min(history.length,Math.max(0,position+(e.key==="ArrowUp"?1:-1)));
-                setPosition(next); setCommand(next?history[history.length-next]:"");
+                setPosition(next); setCommand(next ? history[history.length-next] : draft.current);
               }
             }}/>
           <button type="submit" className="p-icon" aria-label="Run command"><ArrowUpRight size={20}/></button>
