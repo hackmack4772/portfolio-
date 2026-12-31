@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { PROFILE } from "../../src/data/profile.js";
 
 test.beforeEach(async ({page}) => {
   await page.addInitScript(() => sessionStorage.setItem("portfolio:retryAfter", String(Date.now()+60000)));
@@ -30,7 +31,7 @@ test("engineering lab steps, reset, permissions and narrow screens", async ({pag
 test("project case studies explore each stage and retain fallback details", async ({page}) => {
   await page.setViewportSize({width:320,height:680});
   await page.goto("/projects");
-  for (const name of ["Enterprise Loyalty","Syki -","Sykii -","Rive Streaming","OneSource"]) {
+  for (const name of ["Enterprise Loyalty","Syki - Marketing","Syki - Anonymous","Rive Streaming","OneSource"]) {
     const button=page.locator(".p-project").filter({hasText:name}).getByRole("button");
     await button.click();
     const dialog=page.getByRole("dialog");
@@ -213,4 +214,29 @@ test("hidden console art is optional, quiet and clearable",async ({page})=>{
   await input.fill("clear");
   await input.press("Enter");
   await expect(art).toHaveCount(0);
+});
+
+test("returning visitors keep separate roles and the PWA project after an older cache loads", async ({page}) => {
+  const data = {
+    about: { experience: [
+      { ...PROFILE.about.experience[0], description: "Saved timeline loaded" },
+      { company:"Shine Dezign Infonet", position:"Full Stack Developer", period:"Sep 2022 - Sep 2025", location:"Mohali" }
+    ] },
+    projects: PROFILE.projects.filter(p => p.title !== "Enterprise PWA migration")
+      .map(p => ({...p, title: p.title.replace("Syki - Anonymous","Sykii - Anonymous")}))
+  };
+  await page.addInitScript(saved => {
+    localStorage.setItem("hackmack:portfolio:v4", JSON.stringify({at:Date.now(), data:saved}));
+  }, data);
+  await page.goto("/resume");
+  const timeline = page.locator(".p-timeline");
+  await expect(timeline).toContainText("Saved timeline loaded");
+  await expect(timeline).toContainText("Full Stack Intern");
+  await expect(timeline.locator(".p-meta").filter({hasText:"Chandigarh, India"})).toHaveCount(2);
+  await expect(timeline).toContainText("15%");
+  await expect(timeline).toContainText("20%");
+  await page.goto("/projects");
+  await expect(page.locator("article.p-project")).toHaveCount(9);
+  await expect(page.getByRole("heading",{name:"Enterprise PWA migration"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:/Syki - Anonymous/})).toBeVisible();
 });

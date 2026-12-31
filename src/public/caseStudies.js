@@ -23,7 +23,7 @@ const studies = [
     ]
   },
   {
-    match: /sykii.*(app|social)/i,
+    match: /sykii?.*(app|social)/i,
     headline: "Sending a message without exposing the sender",
     challenge: "The app needed to reach an intended contact while keeping the sender anonymous to the recipient.",
     outcome: "I built the React Native client and Node.js backend for account access, contact discovery and anonymous messaging.",
@@ -37,7 +37,7 @@ const studies = [
     match: /rive streaming/i,
     headline: "Playing a live broadcast in React",
     challenge: "The broadcast arrived as an RTMP stream that the web player needed in a browser-friendly format.",
-    outcome: "I connected Nginx streaming to a React player using HLS.",
+    outcome: "I reduced streaming latency by 20% by converting RTMP to HLS on Nginx and playing the stream in React.",
     flow: [
       ["RTMP", "A broadcaster sends a continuous feed to the ingest server."],
       ["Nginx", "The server packages the feed as media segments and updates an HLS playlist."],

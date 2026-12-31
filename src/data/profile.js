@@ -39,23 +39,21 @@ export const EXPERIENCE = [
     company: "Shine Dezign Infonet",
     position: "Full Stack Developer",
     period: "Jan 2023 - Sep 2025",
-    location: "Mohali",
+    location: "Chandigarh, India",
     description:
-      "CRM, healthcare, education, survey and real-time streaming products. Designed and " +
-      "maintained production REST APIs and microservices serving thousands of users " +
-      "(Node.js, Express.js, Laravel, Lumen; MongoDB, MySQL). Built real-time features: " +
-      "Zoom SDK meetings with language interpretation and grid view, and an Nginx RTMP to " +
-      "HLS live streaming platform with React playback. Developed CRM modules (content " +
-      "libraries, template builder, email tracking, smart lists) and a dynamic Survey " +
-      "Builder with conditional logic and live analytics. Deployed to AWS with Docker and " +
-      "CI/CD; wrote unit and integration tests that reduced production bugs; introduced " +
-      "TypeScript and Kubernetes to the team.",
+      "Improved backend performance by 15% and cut live streaming latency by 20% with " +
+      "an Nginx RTMP-to-HLS server and a React player. Built REST APIs for CRM, healthcare " +
+      "and education products using Node.js, Express, Laravel, MongoDB and MySQL. " +
+      "Delivered Zoom meetings with language interpretation, CRM tools for email campaigns " +
+      "and a survey builder with conditional logic and live analytics. Deployed to AWS " +
+      "with Docker and CI/CD, wrote unit and integration tests and introduced TypeScript " +
+      "and Kubernetes to the team.",
   },
   {
     company: "Shine Dezign Infonet",
     position: "Full Stack Intern",
     period: "Sep 2022 - Dec 2022",
-    location: "Mohali",
+    location: "Chandigarh, India",
     description: "Built testing tools and healthcare features using React, Laravel Blade, MySQL and MongoDB.",
   },
 ];
@@ -92,6 +90,8 @@ export const SKILL_GROUPS = {
   ],
   Frontend: [
     "React.js",
+    "React Native",
+    "JavaScript",
     "TypeScript",
     "Redux",
     "Vite",
@@ -123,6 +123,7 @@ export const SKILL_GROUPS = {
     "Kubernetes",
     "Git",
     "LLD / HLD",
+    "Jest",
     "Testing & UAT",
   ],
 };
@@ -183,7 +184,7 @@ export const PROJECTS = [
   },
   {
     id: "Sykii App",
-    title: "Sykii - Anonymous Social Networking App",
+    title: "Syki - Anonymous Social Networking App",
     category: "mobile",
     description:
       "Cross-platform app letting users send anonymous confessions to people in their " +
@@ -273,7 +274,7 @@ export const PROFILE = {
     name: "Aamir Saleem Lone",
     title: "Software Engineer",
     description: SUMMARY,
-    photoURL: "/cyber/aamir-hacker-640.webp",
+    photoURL: "/cyber/aamir-white-shirt-640.webp",
     experience: EXPERIENCE,
     education: EDUCATION,
   },

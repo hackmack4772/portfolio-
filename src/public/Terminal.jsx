@@ -120,7 +120,7 @@ export default function PortfolioTerminal({ onClose }) {
         result = args.length ? (p ? [p.title, plain(p.description), techs(p.technologies).join(" · ")].join("\n") : "Choose a valid project number.") : projects.map((item, i) => `${i+1}. ${text(item.title)}`).join("\n");
         break;
       }
-      case "awards": result = award + " · Comviva · Q1 FY27"; break;
+      case "awards": result = award + " · Comviva · Q1 FY27\nCertificate of Appreciation · Passion & Energy, Comviva"; break;
       case "architecture": {
         const available = projects.map((project, index) => ({
           project, number: index + 1, study: findStudy(project.title)
