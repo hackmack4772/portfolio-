@@ -386,6 +386,7 @@ export function Projects() {
           Search projects
           <input
             type="search"
+            disabled={!ready}
             value={search}
             onChange={(e) => updateFilters({q: e.target.value})}
             placeholder="Search by name or technology"
@@ -394,6 +395,7 @@ export function Projects() {
         <label>
           Category
           <select
+            disabled={!ready}
             value={category}
             onChange={(e) => updateFilters({category: e.target.value === "all" ? "" : e.target.value})}
           >
@@ -405,7 +407,7 @@ export function Projects() {
         </label>
         <label>
           Sort
-          <select value={sort} onChange={(e) => updateFilters({sort: e.target.value === "featured" ? "" : e.target.value})}>
+          <select disabled={!ready} value={sort} onChange={(e) => updateFilters({sort: e.target.value === "featured" ? "" : e.target.value})}>
             <option value="featured">Default</option>
             <option value="title">Name A–Z</option>
             {canSortByDate && <option value="date">Newest first</option>}

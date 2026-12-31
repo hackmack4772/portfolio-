@@ -10,6 +10,7 @@ test("project search survives reload, navigation and back without losing charact
   await page.goto("/projects");
   const search = page.getByRole("searchbox");
   const titles = page.locator("article.p-project h2");
+  await expect(search).toBeEditable();
   await search.pressSequentially("Kafka");
   await expect(search).toHaveValue("Kafka");
   await expect(titles).toHaveText(["Enterprise Loyalty Platform"]);
@@ -47,4 +48,26 @@ test("newest first sorts a fully dated collection, including cached timestamps",
   await page.goto("/projects?sort=date");
   await expect(page.getByRole("combobox",{name:"Sort"})).toHaveValue("date");
   await expect(page.locator("article.p-project h2")).toHaveText(["Recent","Old"]);
+});
+
+test("a slow script cannot overwrite the first search character", async ({page}) => {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route("**/assets/index-*.js", async route => {
+    await gate;
+    await route.continue();
+  });
+  const search = page.getByRole("searchbox");
+  try {
+    await page.goto("/projects", {waitUntil: "commit"});
+    await expect(search).toBeDisabled();
+    await expect(page.locator(".p-filters select:disabled")).toHaveCount(2);
+    await expect(page.locator("article.p-project")).toHaveCount(9);
+  } finally {
+    release();
+  }
+  await expect(search).toBeEditable();
+  await search.pressSequentially("Kafka");
+  await expect(search).toHaveValue("Kafka");
+  await expect(page).toHaveURL(/projects\?q=Kafka$/);
 });
