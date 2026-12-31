@@ -1,3 +1,4 @@
+import { CopyEmail } from "./CopyEmail";
 import { SkillMap } from "./SkillMap";
 import { Credentials, Recognition } from "./Recognition";
 import { findStudy } from "./caseStudies";
@@ -570,6 +571,7 @@ export function Contact() {
             <Mail size={18} />{" "}
             <a href={emailURL(contact.email)}>{text(contact.email)}</a>
           </p>
+          <CopyEmail email={text(contact.email)} />
           <p>
             <MapPin size={18} /> {text(contact.address)}
           </p>

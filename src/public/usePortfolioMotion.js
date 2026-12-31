@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { mountPortraitMotion } from "./portraitMotion";
 
 const REVEALS = ".p-hero-terminal-wrap, .p-section-heading, .p-project, .p-skill-grid > .p-card, .p-timeline-entry, .p-education-grid > .p-card, .p-sci-frame, .p-map, .p-callout, .p-about-grid";
-const INTERACTIVE = ".p-project, .p-skill-grid > .p-card, .p-education-grid > .p-card, .p-proof > div, .p-sci-frame, .p-hero";
+const INTERACTIVE = ".p-button, .p-project, .p-skill-grid > .p-card, .p-education-grid > .p-card, .p-proof > div, .p-sci-frame, .p-hero";
 const clamp = (n) => Math.min(1, Math.max(-1, n));
 
 // Progressive enhancement: all content is visible without JS, WebGL or animation.

@@ -125,3 +125,31 @@ test("skills connect to listed projects without horizontal drift", async ({page}
   await page.keyboard.press("Escape");
   await expect(project).toBeFocused();
 });
+
+test("copy email confirms success and offers a selectable fallback", async ({page})=>{
+  await page.setViewportSize({width:320,height:760});
+  await page.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{
+    value:{writeText:async value=>{
+      if(window.copied)throw Error("Denied");
+      window.copied=value;
+    }}
+  }));
+  await page.goto("/contact");
+  const button=page.getByRole("button",{name:"Copy email address"});
+  await button.press("Enter");
+  await expect(button).toHaveText("Copied");
+  const email=await page.locator(".p-contact-grid a[href^='mailto:']").first().innerText();
+  expect(await page.evaluate(()=>window.copied)).toBe(email);
+  await button.click();
+  await expect(page.getByLabel("Email to copy")).toHaveValue(email);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+});
+
+test("button lighting follows mouse and respects reduced motion",async({page})=>{
+  await page.goto("/");
+  const button=page.locator(".p-hero .p-button").first();
+  await button.hover();
+  await expect(button).toHaveClass(/p-pointer-active/);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await expect(button).not.toHaveClass(/p-pointer-active/);
+});
