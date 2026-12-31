@@ -217,7 +217,9 @@ test("hidden console art is optional, quiet and clearable",async ({page})=>{
 });
 
 test("returning visitors keep separate roles and the PWA project after an older cache loads", async ({page}) => {
+  const absentSkills = ["React Native", "JavaScript", "Keycloak", "Jest"];
   const data = {
+    skills: PROFILE.skills.filter(skill => !absentSkills.includes(skill.name)),
     about: { experience: [
       { ...PROFILE.about.experience[0], description: "Saved timeline loaded" },
       { company:"Shine Dezign Infonet", position:"Full Stack Developer", period:"Sep 2022 - Sep 2025", location:"Mohali" }
@@ -235,6 +237,9 @@ test("returning visitors keep separate roles and the PWA project after an older 
   await expect(timeline.locator(".p-meta").filter({hasText:"Chandigarh, India"})).toHaveCount(2);
   await expect(timeline).toContainText("15%");
   await expect(timeline).toContainText("20%");
+  for (const name of absentSkills) {
+    await expect(page.locator(".p-skill-grid").getByText(name, {exact:true})).toHaveCount(1);
+  }
   await page.goto("/projects");
   await expect(page.locator("article.p-project")).toHaveCount(9);
   await expect(page.getByRole("heading",{name:"Enterprise PWA migration"})).toBeVisible();

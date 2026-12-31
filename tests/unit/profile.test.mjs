@@ -24,7 +24,7 @@ test('legacy profile upgrades preserve other records and can be reapplied to cac
   const old = { company, position: 'Full Stack Developer', location: 'Mohali', period: 'Sep 2022 - Sep 2025' };
   const projects = PROFILE.projects.filter(p => p.title !== 'Enterprise PWA migration')
     .map(p => ({ ...p, title: p.title.replace('Syki - Anonymous', 'Sykii - Anonymous'), description: 'CMS edit' }));
-  const skills = PROFILE.skills.filter(s => !['JavaScript', 'React Native', 'Jest'].includes(s.name));
+  const skills = PROFILE.skills.filter(s => !['JavaScript', 'React Native', 'Keycloak', 'Jest'].includes(s.name));
   const result = mergeProfile({ about: { experience: [current, old] }, projects, skills });
   assert.deepEqual(result.about.experience, [current, ...PROFILE.about.experience.slice(1)]);
   assert.deepEqual(result.projects.map(p => p.title), PROFILE.projects.map(p => p.title));

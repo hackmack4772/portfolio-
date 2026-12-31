@@ -48,7 +48,7 @@ function normalizeProjects(items) {
 function normalizeSkills(skills) {
   const names = new Set(skills.map(skill => skill.name));
   const missing = PROFILE.skills.filter(skill => !names.has(skill.name));
-  if (missing.every(skill => ['React Native', 'JavaScript', 'Jest'].includes(skill.name))) {
+  if (missing.every(skill => ['React Native', 'JavaScript', 'Keycloak', 'Jest'].includes(skill.name))) {
     return [...skills, ...missing];
   }
   return skills;
