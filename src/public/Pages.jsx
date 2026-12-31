@@ -295,8 +295,8 @@ export function About() {
       />
       <div className="p-about-grid">
         <img
-          src="/cyber/aamir-hacker-640.webp"
-          alt={`Portrait of ${text(about.name, "Aamir Saleem Lone")}`}
+          src="/cyber/aamir-white-shirt-640.webp"
+          alt={`Portrait of ${text(about.name, "Aamir Saleem Lone")} in a white shirt`}
           width="640"
           height="640"
           loading="lazy"

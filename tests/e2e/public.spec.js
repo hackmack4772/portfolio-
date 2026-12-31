@@ -193,11 +193,11 @@ for (const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,56
   });
 }
 
-test('cyberpunk artwork is served on the About page and the plain portrait is retired', async ({page,request})=>{
+test('About shows the white shirt portrait and keeps the old polo assets retired', async ({page,request})=>{
   await page.goto('/about');
   const photo=page.locator('.p-about-grid img');
   await photo.evaluate(img=>img.decode());
-  expect(await photo.evaluate(img=>new URL(img.currentSrc).pathname)).toBe('/cyber/aamir-hacker-640.webp');
+  expect(await photo.evaluate(img=>new URL(img.currentSrc).pathname)).toBe('/cyber/aamir-white-shirt-640.webp');
   expect(await photo.evaluate(img=>img.naturalWidth)).toBe(640);
   for (const name of ['aamir-polo.webp','aamir-polo-640.webp']) {
     expect((await request.get('/cyber/'+name)).status()).toBe(404);
