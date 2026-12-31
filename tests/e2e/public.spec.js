@@ -237,20 +237,25 @@ for (const width of [390, 1440]) {
       if (width <= 700) expect(Math.abs(box.x + box.width/2 - width/2)).toBeLessThan(1);
       expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBe(height);
     }
-    // Even one large jump must show every intermediate view in sequence.
-    const seen = await host.evaluate((el,y)=>new Promise(resolve=>{
-      const views = [];
+    // Drive the full sequence at a consistent cadence. Sparse real frames
+    // intentionally skip poses to avoid a backlog on slower renderers.
+    const now = Date.now();
+    await page.clock.install({time: new Date(now)});
+    await page.clock.pauseAt(new Date(now + 1000));
+    await host.evaluate((el,y)=>{
+      window.seenViews = [];
       const observer = new MutationObserver(()=>{
-        if (el.dataset.view) views.push(Number(el.dataset.view));
-        else {
-          observer.disconnect();
-          resolve(views);
-        }
+        window.seenViews.push(Number(el.dataset.view || 0));
+        if (!el.dataset.view) observer.disconnect();
       });
       observer.observe(el,{attributes:true,attributeFilter:['data-view']});
       window.scrollTo({top:y,behavior:'instant'});
-    }),range);
-    expect(seen).toEqual(Array.from({length:15},(_,i)=>i+1));
+      window.dispatchEvent(new Event('scroll'));
+    },range);
+    await page.clock.runFor(900);
+    expect(await page.evaluate(()=>window.seenViews)).toEqual(
+      [...Array.from({length:15},(_,i)=>i+1), 0]);
+    await page.clock.resume();
     await page.emulateMedia({reducedMotion:'reduce'});
     await expect(host).toHaveCSS('scale','none');
     await expect(photo).toHaveCSS('transform','none');

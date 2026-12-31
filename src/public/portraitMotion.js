@@ -1,3 +1,13 @@
+// Preserve the pose sequence at 30+ Hz. With sparse callbacks, catch up to
+// real scroll progress instead of replaying a backlog of missed frames.
+export function advanceTurn(current, target, deltaMs, sinceScrollMs) {
+  if (sinceScrollMs >= 800) return target;
+  const limit = deltaMs / 650;
+  const step = (target - current) * (1 - Math.exp(-deltaMs / 65));
+  const next = current + Math.max(-limit, Math.min(limit, step));
+  return Math.abs(target - next) < 0.0005 ? target : next;
+}
+
 // Only the approved 3x3 portrait is used. Mirror its seven intermediate
 // frames on the far side of the turn to preserve the same face and haircut.
 export function mountPortraitMotion(lens) {
@@ -7,7 +17,7 @@ export function mountPortraitMotion(lens) {
   const image = host.querySelector("img");
   let range, goal, progress;
   let view = 0;
-  let frame = 0, previousTime = 0;
+  let frame = 0, previousTime = 0, lastScroll = 0;
 
   const position = () => Math.max(0, Math.min(1, window.scrollY / range));
   function render() {
@@ -24,20 +34,13 @@ export function mountPortraitMotion(lens) {
     lens.style.scale = String(1 - progress * 0.46);
   }
 
-  // Ease the dial continuously and cap travel so a wheel jump cannot skip views.
   function tick(time) {
     frame = 0;
-    const dt = previousTime ? Math.min(40, time - previousTime) : 16;
-    previousTime = time;
-    const step = (goal - progress) * (1 - Math.exp(-dt / 65));
-    progress += Math.max(-dt / 650, Math.min(dt / 650, step));
-    if (Math.abs(goal - progress) < .0005) {
-      progress = goal;
-      previousTime = 0;
-    } else {
-      frame = requestAnimationFrame(tick);
-    }
+    const dt = Math.max(0, time - previousTime);
+    previousTime = Math.max(previousTime, time);
+    progress = advanceTurn(progress, goal, dt, time - lastScroll);
     render();
+    if (progress !== goal) frame = requestAnimationFrame(tick);
   }
   function sync() {
     cancelAnimationFrame(frame);
@@ -50,7 +53,11 @@ export function mountPortraitMotion(lens) {
     const next = position();
     if (next === goal) return;
     goal = next;
-    if (!frame) frame = requestAnimationFrame(tick);
+    lastScroll = performance.now();
+    if (!frame) {
+      previousTime = lastScroll;
+      frame = requestAnimationFrame(tick);
+    }
   }
 
   const resize = typeof ResizeObserver === "function" ? new ResizeObserver(sync) : null;
@@ -64,9 +71,9 @@ export function mountPortraitMotion(lens) {
     window.removeEventListener("resize", sync);
     resize?.disconnect();
     cancelAnimationFrame(frame);
+    delete host.dataset.view;
     image.style.removeProperty("transform");
     host.classList.remove("p-show-left");
-    delete host.dataset.view;
     dial.style.removeProperty("transform");
     lens.style.removeProperty("scale");
   };
