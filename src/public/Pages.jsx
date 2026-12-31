@@ -153,6 +153,16 @@ export function Home() {
         <figure className="p-hero-scene">
           <div className="p-lens">
             <div className="p-dial" aria-hidden="true">
+              <svg viewBox="0 0 400 400" fill="none" focusable="false">
+                <circle cx="200" cy="200" r="191" stroke="#77dbeea6" strokeWidth="9"
+                  pathLength="360" strokeDasharray=".38 2.62" />
+                <g transform="rotate(-66 200 200)" strokeWidth="2">
+                  <circle cx="200" cy="200" r="184" stroke="#6bdeef"
+                    pathLength="360" strokeDasharray="34 244 20 62" />
+                  <circle cx="200" cy="200" r="184" stroke="#b2a4ff"
+                    pathLength="360" strokeDasharray="0 116 76 168" />
+                </g>
+              </svg>
               <span className="p-dial-beacon" />
             </div>
             <div className="p-portrait-turn">
