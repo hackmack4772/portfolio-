@@ -181,6 +181,10 @@ for (const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,56
     await page.emulateMedia({reducedMotion:'reduce'});
     await nav.getByRole('link',{name:'Story'}).click();
     await expect(page.locator('#journey h2')).toBeInViewport();
+    const journeyImage = page.locator("#journey img");
+    await journeyImage.evaluate(img=>img.decode());
+    await expect(journeyImage).toBeInViewport();
+    expect(await journeyImage.evaluate(img=>new URL(img.currentSrc).pathname)).toMatch(/^\/cyber\/journey-(600|960)\.webp$/);
     await expect(nav.getByRole('link',{name:'Story'})).toHaveAttribute('aria-current','location');
     await page.reload();
     await expect(page.locator('#journey h2')).toBeInViewport();

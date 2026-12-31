@@ -290,7 +290,7 @@ export const PROFILE = {
   home2: {
     heading: "My journey",
     introduction: SUMMARY,
-    imageUrl: "/cyber/workstation-960.webp",
+    imageUrl: "/cyber/journey-960.webp",
   },
   skills: Object.entries(SKILL_GROUPS).flatMap(([category, names]) =>
     names.map((name) => ({ id: name, name, category })),

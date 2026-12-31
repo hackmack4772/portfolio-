@@ -232,7 +232,16 @@ export function Home() {
       <EngineeringLab />
       <section id="journey" className="p-container p-section p-journey">
         <figure className="p-sci-frame">
-          <img src="/cyber/workstation-960.webp" srcSet="/cyber/workstation-600.webp 600w, /cyber/workstation-960.webp 960w" sizes="(max-width: 700px) 95vw, (max-width: 1288px) 35vw, 420px" width="960" height="640" alt="Illustration of Aamir working at a monitor" loading="lazy" decoding="async"/>
+          <img
+            src="/cyber/journey-960.webp"
+            srcSet="/cyber/journey-600.webp 600w, /cyber/journey-960.webp 960w"
+            sizes="(max-width: 700px) 95vw, (max-width: 1288px) 35vw, 420px"
+            width="960"
+            height="640"
+            alt="Aamir wearing headphones and a black hoodie, working at his desk overlooking the city at night"
+            loading="lazy"
+            decoding="async"
+          />
         </figure>
         <div>
           <SectionHeading eyebrow="My journey" title="Behind the systems." />
