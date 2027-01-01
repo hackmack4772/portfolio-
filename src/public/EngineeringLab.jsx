@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ArrowRight, RotateCcw, Server, Monitor, Database, ShieldCheck } from "lucide-react";
+import { ArrowRight, RotateCcw, Server, Monitor, Database } from "lucide-react";
+import { AccessCheck } from "./AccessCheck";
 import { Button, SectionHeading } from "./shared";
 
 const experiments = {
@@ -30,66 +31,59 @@ const experiments = {
       ["Advance 60s", 1, "Key expired", "The cached value expires. The next request needs a fresh database read."]
     ]
   },
-  RBAC: {
-    question: "Who can approve a campaign?",
-    nodes: ["User", "Role check", "Campaign"],
-    choices: true,
-    steps: [
-      ["Viewer", 1, "403 Forbidden", "A viewer can read the campaign but lacks permission to approve it."],
-      ["Editor", 1, "403 Forbidden", "Editors can change a draft. Approval requires a separate permission."],
-      ["Approver", 2, "200 Approved", "This role has approval permission for the campaign’s organization. The API accepts the request."]
-    ]
-  }
 };
+const topics = ["RBAC", ...Object.keys(experiments)];
 const icons = [Monitor, Server, Database];
 
 export function EngineeringLab() {
-  const [topic, setTopic] = useState("JWT");
-  const [index, setIndex] = useState(-1);
-  const { question, nodes, steps, choices } = experiments[topic];
-  const [, active = 0, result = "Ready", detail = choices
-    ? "Choose a role to try the same approval request."
-    : "Run the first step to follow the request through the system."] = steps[index] || [];
-  const next = steps[index + 1];
+  const [topic, setTopic] = useState("RBAC");
   return (
     <section id="lab" className="p-container p-section">
       <SectionHeading eyebrow="Interactive simulations" title="Engineering lab" />
       <div className="p-lab">
         <div className="p-switch" role="group" aria-label="Choose a simulation">
-          {Object.keys(experiments).map(name => (
-            <button key={name} aria-pressed={topic === name} onClick={() => {
-              if (name !== topic) { setTopic(name); setIndex(-1); }
-            }}>{name}</button>
+          {topics.map(name => (
+            <button key={name} aria-pressed={topic === name} onClick={() => setTopic(name)}>{name}</button>
           ))}
         </div>
-        <div className="p-lab-body">
-          <div>
-            <h3>{question}</h3>
-            <ol className="p-flow" key={topic + index}>
-              {nodes.map((label, i) => {
-                const Icon = choices && i === 1 ? ShieldCheck : icons[i];
-                return <li key={label} aria-current={i === active ? "step" : undefined}>
-                  <Icon size={22} aria-hidden="true" />{label}
-                </li>;
-              })}
-            </ol>
-          </div>
-          <div className="p-trace">
-            <div role="status" aria-atomic="true">
-              <strong>{result}</strong>
-              <p>{detail}</p>
-            </div>
-            {choices ? <div className="p-switch" role="group" aria-label="Act as">
-              {steps.map(([role], i) => <button key={role} aria-pressed={index === i} onClick={() => setIndex(i)}>{role}</button>)}
-            </div> : <div className="p-lab-actions">
-              <Button onClick={() => setIndex(next ? index + 1 : -1)}>
-                {next ? <>{next[0]} <ArrowRight size={16} /></> : <>Reset <RotateCcw size={16} /></>}
-              </Button>
-              <span>{index + 1} / {steps.length}</span>
-            </div>}
-          </div>
-        </div>
+        {topic === "RBAC" ? <AccessCheck /> : (
+          <Walkthrough key={topic} experiment={experiments[topic]} />
+        )}
       </div>
     </section>
+  );
+}
+
+function Walkthrough({ experiment: { question, nodes, steps } }) {
+  const [index, setIndex] = useState(-1);
+  const [, active = 0, result = "Ready", detail =
+    "Run the first step to follow the request through the system."] = steps[index] || [];
+  const next = steps[index + 1];
+  return (
+    <div className="p-lab-body">
+      <div>
+        <h3>{question}</h3>
+        <ol className="p-flow" key={index}>
+          {nodes.map((label, i) => {
+            const Icon = icons[i];
+            return <li key={label} aria-current={i === active ? "step" : undefined}>
+              <Icon size={22} aria-hidden="true" />{label}
+            </li>;
+          })}
+        </ol>
+      </div>
+      <div className="p-trace">
+        <div role="status" aria-atomic="true">
+          <strong>{result}</strong>
+          <p>{detail}</p>
+        </div>
+        <div className="p-lab-actions">
+          <Button onClick={() => setIndex(next ? index + 1 : -1)}>
+            {next ? <>{next[0]} <ArrowRight size={16} /></> : <>Reset <RotateCcw size={16} /></>}
+          </Button>
+          <span>{index + 1} / {steps.length}</span>
+        </div>
+      </div>
+    </div>
   );
 }
