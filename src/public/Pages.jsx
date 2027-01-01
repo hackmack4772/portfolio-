@@ -13,6 +13,9 @@ import {
   MapPin,
   Mail,
   FileText,
+  ShieldCheck,
+  Workflow,
+  Gauge,
   X,
 } from "lucide-react";
 import { usePortfolio } from "../Context/PortfolioDataContext";
@@ -253,7 +256,9 @@ export function Home() {
         </figure>
         <div>
           <SectionHeading eyebrow="My journey" title="Behind the systems." />
-          <p>{experienceBio(plain(about.description), displayYears)}</p>
+          <p>My {displayYears} years of experience have taken me from building full-stack
+            applications to engineering distributed rewards systems. Along the way,
+            I learned to focus on how software behaves after it ships.</p>
           <Link to="/about" className="p-text-link">Read my story <ArrowRight size={17}/></Link>
         </div>
       </section>
@@ -291,15 +296,54 @@ export function Home() {
     </>
   );
 }
+// These short milestones complement the full work history on the résumé page.
+// Unknown CMS roles keep their supplied description instead of inheriting a milestone.
+function journeyMilestone(job) {
+  if (job.company === "Shine Dezign Infonet" && /intern/i.test(job.position)) {
+    return "Built testing tools and healthcare features while learning how production applications are developed.";
+  }
+  if (job.company === "Shine Dezign Infonet" && /developer/i.test(job.position)) {
+    return "Shipped CRM, healthcare and real-time applications, including an RTMP-to-HLS streaming pipeline.";
+  }
+  if (job.company === "Comviva" && /engineer/i.test(job.position)) {
+    return "Moved into distributed loyalty systems, API authorization, event-driven workflows and frontend modernization.";
+  }
+  return plain(job.description);
+}
+
+const engineeringApproach = [
+  {
+    icon: Workflow,
+    title: "Design for failure",
+    description: "Consider retries, duplicate events and recovery before treating a system as production-ready.",
+    path: "/#lab",
+    action: "Explore the engineering lab",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Make access explicit",
+    description: "Define permissions at the API boundary, then use automated checks to find gaps across services.",
+    path: "/api-access",
+    action: "Explore the RBAC case study",
+  },
+  {
+    icon: Gauge,
+    title: "Measure the bottleneck",
+    description: "Follow data through the system and evaluate latency and reliability trade-offs before optimizing.",
+    path: "/live-streaming",
+    action: "Explore the streaming case study",
+  },
+];
+
 export function About() {
   const { about } = usePortfolio();
   const displayYears = useExperience();
   return (
-    <div className="p-container p-page">
+    <div className="p-container p-page p-about-page">
       <PageHeading
         eyebrow="About"
         title="Engineering with purpose."
-        description="A practical approach to building software that remains reliable at scale."
+        description="From building applications end to end to designing systems that need to stay reliable at scale."
       />
       <div className="p-about-grid">
         <img
@@ -307,25 +351,49 @@ export function About() {
           alt={`Portrait of ${text(about.name, "Aamir Saleem Lone")} in a white shirt`}
           width="640"
           height="640"
-          loading="lazy"
+          loading="eager"
+          decoding="async"
         />
-        <div>
+        <div className="p-about-intro">
           <h2>My background</h2>
-          <p>
-            {experienceBio(plain(about.description), displayYears)}
-          </p>
+          <p>{experienceBio(plain(about.description), displayYears)}</p>
           <SocialLinks />
-          <ResumeButton secondary />
+          <div className="p-actions">
+            <ResumeButton secondary />
+            <Link className="p-text-link" to="/recruiter">Recruiter overview <ArrowUpRight size={16} /></Link>
+          </div>
         </div>
       </div>
       <section className="p-section">
-        <SectionHeading title="Career history" />
+        <SectionHeading title="My journey" description="A progression of increasing engineering responsibility, starting in September 2022." />
+        <ol className="p-career-chapters" aria-label="Career milestones">
+          {[...about.experience].reverse().map((job, i) => (
+            <li className="p-career-chapter" key={`${job.company}-${job.period}-${i}`}>
+              <div className="p-career-marker" aria-hidden="true" />
+              <div className="p-card">
+                <p className="p-meta">{text(job.period)}{job.location && ` · ${text(job.location)}`}</p>
+                <h3>{text(job.position)}</h3>
+                <p className="p-company">{text(job.company)}</p>
+                <p>{journeyMilestone(job)}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <Link className="p-text-link p-career-details" to="/resume">View full work history <ArrowRight size={17} /></Link>
         <Recognition />
-        <ExperienceList />
       </section>
       <section className="p-section">
-        <SectionHeading title="Technical toolkit" />
-        <SkillGroups />
+        <SectionHeading title="How I approach engineering" description="The principles behind my work, with examples you can explore." />
+        <div className="p-approach-grid">
+          {engineeringApproach.map(({icon: Icon, title, description, path, action}) => (
+            <article key={title} className="p-card p-approach-card">
+              <Icon size={25} aria-hidden="true" />
+              <h3>{title}</h3>
+              <p>{description}</p>
+              <Link className="p-text-link" to={path}>{action} <ArrowRight size={16} /></Link>
+            </article>
+          ))}
+        </div>
       </section>
       <Credentials spoken />
     </div>
