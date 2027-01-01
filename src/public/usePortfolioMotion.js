@@ -1,9 +1,48 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { mountPortraitMotion } from "./portraitMotion";
 
 const REVEALS = ".p-hero-terminal-wrap, .p-section-heading, .p-project, .p-skill-grid > .p-card, .p-timeline-entry, .p-education-grid > .p-card, .p-sci-frame, .p-map, .p-callout, .p-about-grid, .p-lab, .p-study-page > section:last-child";
 const INTERACTIVE = ".p-button, .p-project, .p-skill-grid > .p-card, .p-education-grid > .p-card, .p-proof > div, .p-sci-frame, .p-hero";
 const clamp = (n) => Math.min(1, Math.max(-1, n));
+const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+// Read the same motion scale as CSS once, not on every event or frame.
+function timing(element, token, fallback) {
+  const style = getComputedStyle(element);
+  const value = style.getPropertyValue(token).trim();
+  // Production CSS may normalize 240ms to .24s.
+  const duration = parseFloat(value) * (value.endsWith("ms") ? 1 : value.endsWith("s") ? 1000 : 1);
+  return {
+    duration: Number.isFinite(duration) && duration > 0 ? duration : fallback,
+    easing: style.getPropertyValue("--p-motion-ease").trim() || "cubic-bezier(.22,.78,.2,1)",
+  };
+}
+
+// No animation on initial paint or hash/filter changes. Move only the heading,
+// never the scrolling document, sticky header, controls or focus target.
+export function useRouteEntryMotion(mainRef, route) {
+  const previous = useRef(route);
+  useClientLayoutEffect(() => {
+    if (previous.current === route) return;
+    previous.current = route;
+    const main = mainRef.current;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const target = main?.querySelector(".p-hero-copy,.p-page-heading,.p-recruiter-header,.p-study-page > header") || main?.querySelector("h1");
+    if (reduced.matches || !target?.animate || target.contains(document.activeElement)) return;
+    const animation = target.animate([{ translate: "0 5px" }, { translate: "0 0" }], timing(main, "--p-motion-standard", 240));
+    const cancel = () => animation.cancel();
+    const preference = () => { if (reduced.matches) cancel(); };
+    target.addEventListener("focusin", cancel);
+    target.addEventListener("pointerdown", cancel, { passive: true });
+    reduced.addEventListener("change", preference);
+    return () => {
+      cancel();
+      target.removeEventListener("focusin", cancel);
+      target.removeEventListener("pointerdown", cancel);
+      reduced.removeEventListener("change", preference);
+    };
+  }, [mainRef, route]);
+}
 
 // Progressive enhancement: all content is visible without JS, WebGL or animation.
 export function usePortfolioMotion(mainRef, route) {
@@ -21,6 +60,7 @@ export function usePortfolioMotion(mainRef, route) {
       const tracked = new WeakSet();
       const sampled = new WeakSet();
       const running = new Map();
+      const revealTiming = timing(main, "--p-motion-reveal", 320);
       let observer;
       let mutation;
       let active = null;
@@ -43,19 +83,19 @@ export function usePortfolioMotion(mainRef, route) {
             item.dataset.revealed = "true";
             if (item.contains(document.activeElement)) continue;
             let delay = 0;
-            if (item.classList.contains("p-card")) {
+            if (pointer.matches && item.classList.contains("p-card")) {
               const row = Math.round(entry.boundingClientRect.top);
               const group = item.parentElement;
               const previous = rows.get(group);
-              if (previous?.row === row) delay = Math.min(previous.delay + 50, 100);
+              if (previous?.row === row) delay = Math.min(previous.delay + 32, 64);
               rows.set(group, { row, delay });
             }
             // Preserve hit targets and text contrast while the surrounding artwork enters.
             const interactive = item.querySelector("a,button,input,select,textarea,summary");
             const animation = item.animate(
-              [{ opacity: interactive ? 0.82 : 0.68, translate: interactive ? "0 0" : "0 8px" },
+              [{ opacity: interactive ? 0.97 : 0.94, translate: interactive ? "0 0" : "0 6px" },
                { opacity: 1, translate: "0 0" }],
-              { duration: 380, delay, easing: "cubic-bezier(.2,.75,.25,1)", fill: "backwards" },
+              { ...revealTiming, delay, fill: "backwards" },
             );
             running.set(item, animation);
             animation.onfinish = animation.oncancel = () => running.delete(item);
@@ -106,10 +146,10 @@ export function usePortfolioMotion(mainRef, route) {
         const dy = clamp(((y - rect.top) / rect.height) * 2 - 1);
         active.style.setProperty("--p-mx", `${(dx + 1) * 50}%`);
         active.style.setProperty("--p-my", `${(dy + 1) * 50}%`);
-        active.style.setProperty("--p-rx", `${-dy * 2.5}deg`);
-        active.style.setProperty("--p-ry", `${dx * 2.5}deg`);
-        active.style.setProperty("--p-shift-x", `${dx * -7}px`);
-        active.style.setProperty("--p-shift-y", `${dy * -5}px`);
+        active.style.setProperty("--p-rx", `${-dy * 1.5}deg`);
+        active.style.setProperty("--p-ry", `${dx * 1.5}deg`);
+        active.style.setProperty("--p-shift-x", `${dx * -5}px`);
+        active.style.setProperty("--p-shift-y", `${dy * -3.5}px`);
         active.classList.add("p-pointer-active");
         if (active.classList.contains("p-hero")) {
           active.dispatchEvent(new CustomEvent("portfolio:point", { detail: [dx, dy] }));

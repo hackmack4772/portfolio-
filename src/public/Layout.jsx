@@ -1,12 +1,13 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router-dom";
 import { Moon, Sun, Menu, X, Terminal as TerminalIcon } from "lucide-react";
 import { useDarkMode } from "../Context/DarkModeContext";
 import { SocialLinks } from "./shared";
 import { useCurrentYear } from "./usePortfolioDate";
-import { usePortfolioMotion } from "./usePortfolioMotion";
+import { usePortfolioMotion, useRouteEntryMotion } from "./usePortfolioMotion";
 import { getPageSEO } from "../data/metadata";
 const PortfolioTerminal = lazy(() => import("./Terminal"));
+const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const links = [
   ["/", "Home"],
   ["/projects", "Projects"],
@@ -50,7 +51,11 @@ function Navigation() {
         key={path}
         to={path}
         end={path === "/"}
-        onClick={() => setOpen(false)}
+        onClick={() => {
+          // Release native modal focus before the next route focuses its main content.
+          if (dialog.current?.open) dialog.current.close();
+          setOpen(false);
+        }}
       >
         {label}
       </NavLink>
@@ -124,15 +129,26 @@ function Navigation() {
 export function PublicLayout() {
   const year = useCurrentYear();
   const location = useLocation();
+  const navigation = useNavigationType();
   const main = useRef(null);
-  const initial = useRef(true);
-  useEffect(() => {
-    const anchor = document.getElementById(window.location.hash.slice(1));
-    if (anchor) anchor.scrollIntoView({ behavior: "instant" });
-    else window.scrollTo(0, 0);
-    if (!initial.current) main.current?.focus({ preventScroll: true });
-    initial.current = false;
-  }, [location.pathname]);
+  const previous = useRef(null);
+  useClientLayoutEffect(() => {
+    const before = previous.current;
+    previous.current = location;
+    if (before === location) return;
+    const routeChanged = before && before.pathname !== location.pathname;
+    // Filter changes don't move the viewport. Smooth only explicit same-page links,
+    // not route resets, history restoration or the native keyboard skip link.
+    if (before && !routeChanged && (!location.hash || location.hash === "#main-content")) return;
+    const anchor = document.getElementById(location.hash.slice(1));
+    if (anchor) {
+      const smooth = before && !routeChanged && navigation !== "POP" &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      anchor.scrollIntoView({ behavior: smooth ? "smooth" : "instant" });
+    } else if (!before || routeChanged) window.scrollTo({top:0,left:0,behavior:"instant"});
+    if (routeChanged) main.current?.focus({ preventScroll: true });
+  }, [location, navigation]);
+  useRouteEntryMotion(main, location.pathname);
   usePortfolioMotion(main, location.pathname);
   return (
     <div className="portfolio-public">

@@ -19,6 +19,8 @@ GitHub Actions reruns these quality gates on main. The public suite tests the bu
 
 Public layout motion is progressively enhanced by `src/public/usePortfolioMotion.js`: one-time viewport entry reveals, bounded pointer-based card tilt and hero parallax. The original cyber artwork and all content render without JavaScript motion. The homepage's Three.js orbital scene is a separate, interaction-loaded chunk (`HeroOrbit.jsx` / `orbitScene.js`), and is gated to desktop fine pointers with reduced motion and data saving disabled. Machines without suitable WebGL receive a CSS fallback. The canvas renders on demand and disposes all GPU objects on route/media changes; it is not a continuous full-screen render loop.
 
+The public motion scale is defined in `src/public/portfolio.css` (160 ms control feedback, 240 ms entries, 320 ms reveals, 420 ms decorative emphasis) with one easing curve shared by CSS and Web Animations. Page transitions animate headings only after client-side navigation; initial paint stays visible, native dialogs retain immediate focus, and chapter links smooth-scroll only on explicit same-page navigation. The document's ordinary scrolling remains native, and reduced-motion preferences disable the enhancements.
+
 ## Deployment
 
 `dist/` is intentionally tracked: the existing Vercel project uses dist as its root directory. Always run the build before committing. The output includes the generated HTML, current assets and Vercel routing configuration. The broad SPA catch-all is removed so unmatched URLs can serve the static 404 with HTTP 404. Validate live Home, About, Projects, Résumé, Education, Contact, Admin, unknown URL and asset URLs after deployment. Public route metadata and the 1200×630 social-preview PNG are built into the HTML.

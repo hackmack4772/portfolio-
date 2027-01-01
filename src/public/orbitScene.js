@@ -52,7 +52,7 @@ export function mountOrbit(host, canvas, context) {
   function draw(time) {
     frame = 0;
     if (disposed || lost || !visible || document.hidden) return;
-    const delta = previousTime ? Math.min(time - previousTime, 48) : 16;
+    const delta = previousTime ? Math.min(time - previousTime, 40) : 16;
     previousTime = time;
     const ease = 1 - Math.exp(-delta / 120);
     group.rotation.x += (targetX - group.rotation.x) * ease;
@@ -61,11 +61,12 @@ export function mountOrbit(host, canvas, context) {
     core.rotation.z = -group.rotation.x * 0.75;
     renderer.render(scene, camera);
     if (Math.abs(targetX - group.rotation.x) + Math.abs(targetY - group.rotation.y) > 0.002) frame = requestAnimationFrame(draw);
+    else previousTime = 0;
   }
   function schedule() {
     if (!frame && !disposed && !lost && visible && !document.hidden) frame = requestAnimationFrame(draw);
   }
-  function stop() { if (frame) cancelAnimationFrame(frame); frame = 0; }
+  function stop() { if (frame) cancelAnimationFrame(frame); frame = 0; previousTime = 0; }
   function resize() {
     const width = host.clientWidth, height = host.clientHeight;
     if (!width || !height) return;

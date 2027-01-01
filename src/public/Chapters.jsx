@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
 const chapters = [
   ["work", "Work"],
@@ -62,9 +63,9 @@ export function Chapters() {
       <div className="p-container p-chapter-inner">
         <div className="p-chapter-links" style={{ "--chapter": active }}>
           {chapters.map(([id, label], i) => (
-            <a key={id} href={`#${id}`} aria-current={active === i ? "location" : undefined}>
+            <Link key={id} to={`#${id}`} aria-current={active === i ? "location" : undefined}>
               {label}
-            </a>
+            </Link>
           ))}
         </div>
       </div>

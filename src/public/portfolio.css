@@ -31,6 +31,12 @@ body.light-mode:has(.portfolio-public) {
   --p-display:"Space Grotesk",system-ui,sans-serif;
   --p-radius:16px;
   --p-control:10px;
+  /* Shared public motion scale. Responsive state changes use the same curve. */
+  --p-motion-quick:160ms;
+  --p-motion-standard:240ms;
+  --p-motion-reveal:320ms;
+  --p-motion-emphasis:420ms;
+  --p-motion-ease:cubic-bezier(.22,.78,.2,1);
   --p-panel-shadow:inset 0 1px 0 #ffffff06, 0 10px 26px -18px #02051088;
   --p-focus:#92f4f3;
   --p-field-border:#647791;
@@ -321,14 +327,14 @@ body.light-mode:has(.portfolio-public) {
   min-height: 48px;
   border-radius: 9px;
   transition:
-    background-color 0.16s,
-    border-color 0.16s,
-    transform 0.16s;
+    background-color var(--p-motion-quick) var(--p-motion-ease),
+    border-color var(--p-motion-quick) var(--p-motion-ease),
+    transform var(--p-motion-quick) var(--p-motion-ease);
   line-height: 1.3;
   text-align: center;
 }
 .p-button:hover {
-  transform: translateY(-2px);
+  transform: none;
 }
 .p-button:active {
   transform: none;
@@ -922,7 +928,7 @@ html:has(.portfolio-public dialog[open]) {
 .p-desktop-nav { gap:3px; }
 .p-desktop-nav a { font-size:.92rem; letter-spacing:-.015em; font-weight:600; min-height:44px; white-space:nowrap; display:flex; align-items:center; }
 .p-desktop-nav a[aria-current="page"] { color:var(--p-accent); }
-.p-icon { border-radius:var(--p-control); transition:color .18s, border-color .18s; }
+.p-icon { border-radius:var(--p-control); transition:color var(--p-motion-quick) var(--p-motion-ease), border-color var(--p-motion-quick) var(--p-motion-ease); }
 .p-terminal-trigger { width:auto; padding-inline:12px !important; gap:8px; color:var(--p-accent); font-family:var(--p-mono)!important; font-size:.78rem!important; }
 .p-hero {
   position:relative; isolation:isolate; overflow:hidden;
@@ -983,7 +989,7 @@ html:has(.portfolio-public dialog[open]) {
 .p-proof strong {font-family:var(--p-display);letter-spacing:-.045em;font-variant-numeric:tabular-nums;}
 .p-eyebrow,.p-meta { font-family:var(--p-mono); }
 .p-card,.p-callout { border-radius:var(--p-radius);position:relative;box-shadow:var(--p-panel-shadow); }
-.p-project { border-top-width:1px; transition:border-color .2s,transform .2s; }
+.p-project { border-top-width:1px; transition:border-color var(--p-motion-standard) var(--p-motion-ease),transform var(--p-motion-standard) var(--p-motion-ease); }
 @media (hover:hover) { .p-project:hover { border-color:var(--p-accent); transform:translateY(-2px); } }
 .p-tags li {border-radius:6px;font-family:var(--p-mono);font-size:.77rem;background:var(--p-nav);font-weight:500;}
 .p-button { border-radius:var(--p-control); }
@@ -1086,7 +1092,7 @@ html:has(.portfolio-public dialog[open]) {
   .p-orbit-fallback {
     display:grid; place-items:center;
     transform:perspective(500px) rotateX(var(--p-rx, 0deg)) rotateY(var(--p-ry, 0deg));
-    transition:transform .35s ease;
+    transition:transform var(--p-motion-reveal) var(--p-motion-ease);
   }
   .p-orbit-fallback i {
     position:absolute; width:74%; height:74%; border:1px solid #80e9f9a0;
@@ -1099,14 +1105,23 @@ html:has(.portfolio-public dialog[open]) {
   .p-orbit-slot[data-orbit="fallback"] .p-orbit-canvas { visibility:hidden; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .p-button { transition:background-color .18s,color .18s,border-color .18s,transform .18s,box-shadow .18s; }
-  .p-button svg,.p-text-link svg,.p-socials a svg:last-child { transition:transform .2s ease; }
+  :is(.p-button,.p-icon,.p-desktop-nav a,.p-mobile-dialog nav a,.p-switch button,.p-stream button,.p-study-map button,.p-text-link,.p-socials a) {
+    transition:background-color var(--p-motion-quick) var(--p-motion-ease),
+      color var(--p-motion-quick) var(--p-motion-ease),border-color var(--p-motion-quick) var(--p-motion-ease),
+      box-shadow var(--p-motion-standard) var(--p-motion-ease),transform var(--p-motion-quick) var(--p-motion-ease);
+  }
+  .p-button svg,.p-text-link svg,.p-socials a svg:last-child { transition:transform var(--p-motion-standard) var(--p-motion-ease); }
   .p-button:hover svg:last-child,.p-text-link:hover svg { transform:translateX(3px); }
   .p-button:active { transform:translateY(1px); }
   .p-text-link:focus-visible svg { transform:translateX(3px); }
-  .p-lens { transition:translate .32s cubic-bezier(.2,.7,.2,1); }
-  .p-hero-terminal-wrap { transition:transform .46s cubic-bezier(.2,.7,.2,1); }
-  .p-sci-frame img { transition:transform .45s ease; }
+  .p-lens { transition:translate var(--p-motion-reveal) var(--p-motion-ease); }
+  .p-hero-terminal-wrap { transition:transform var(--p-motion-reveal) var(--p-motion-ease); }
+  .p-sci-frame img { transition:transform var(--p-motion-reveal) var(--p-motion-ease); }
+  /* Native dialogs stay interactive; only appearance and backdrop ease in. */
+  .portfolio-public dialog[open] {animation:p-dialog-in var(--p-motion-standard) var(--p-motion-ease);}
+  .portfolio-public dialog[open]::backdrop {animation:p-backdrop-in var(--p-motion-standard) var(--p-motion-ease);}
+  @keyframes p-dialog-in { from {translate:0 5px;} to {translate:0 0;} }
+  @keyframes p-backdrop-in { from {opacity:0;} to {opacity:1;} }
   @supports (animation-timeline:scroll(root block)) {
     .p-header::after {
       content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;
@@ -1125,20 +1140,20 @@ html:has(.portfolio-public dialog[open]) {
     transform:translate(calc(var(--p-shift-x,0px) * -.55),calc(var(--p-shift-y,0px) * -.55));
   }
   .p-project,.p-skill-grid > .p-card,.p-education-grid > .p-card,.p-proof>div {
-    isolation:isolate; transition:transform .22s ease-out,border-color .22s ease,box-shadow .22s ease;
+    isolation:isolate; transition:transform var(--p-motion-standard) var(--p-motion-ease),border-color var(--p-motion-standard) var(--p-motion-ease),box-shadow var(--p-motion-standard) var(--p-motion-ease);
   }
   :is(.p-project,.p-skill-grid > .p-card,.p-education-grid > .p-card,.p-proof>div)::after {
     content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-    z-index:-1;opacity:0;transition:opacity .22s ease;
+    z-index:-1;opacity:0;transition:opacity var(--p-motion-standard) var(--p-motion-ease);
     background:radial-gradient(180px circle at var(--p-mx,50%) var(--p-my,50%), #5bdce919, transparent 80%);
   }
   :is(.p-project,.p-skill-grid > .p-card,.p-education-grid > .p-card).p-pointer-active {
-    transform:perspective(1100px) translateY(-3px) rotateX(var(--p-rx,0deg)) rotateY(var(--p-ry,0deg));
+    transform:perspective(1100px) translateY(-2px) rotateX(var(--p-rx,0deg)) rotateY(var(--p-ry,0deg));
     border-color:var(--p-accent);box-shadow:0 10px 28px #040b1822;
   }
   :is(.p-project,.p-skill-grid > .p-card,.p-education-grid > .p-card,.p-proof>div).p-pointer-active::after { opacity:1; }
-  .p-sci-frame.p-pointer-active img { transform:scale(1.045); }
-  .p-button:hover { transform:translateY(-2px);box-shadow:0 5px 20px #75edee22; }
+  .p-sci-frame.p-pointer-active img { transform:scale(1.025); }
+  .p-button:hover { transform:none;box-shadow:0 5px 20px #75edee22; }
   .p-button:active { transform:translateY(1px); }
   .p-desktop-nav a:hover { border-bottom-color:var(--p-accent); }
   .p-icon:hover { box-shadow:0 0 12px #75edee16; }
@@ -1230,34 +1245,20 @@ html:has(.portfolio-public dialog[open]) {
   .p-timeline-entry::after {top:28px;}
 }
 @media (prefers-reduced-motion:no-preference) {
-  html:has(.p-chapters):has(.p-section:target) {scroll-behavior:smooth;}
-  .p-chapter-links::before {transition:transform .38s cubic-bezier(.18,.76,.2,1);}
-  .p-chapter-links a {transition:color .2s;}
-  .p-section-heading[data-revealed] h2::after { animation:p-draw .65s cubic-bezier(.2,.7,.2,1) both; }
+  .p-chapter-links::before {transition:transform var(--p-motion-reveal) var(--p-motion-ease);}
+  .p-chapter-links a {transition:color var(--p-motion-quick) var(--p-motion-ease);}
+  .p-section-heading[data-revealed] h2::after { animation:p-draw var(--p-motion-emphasis) var(--p-motion-ease) both; }
   .p-timeline-entry[data-revealed]::before {
-    background:var(--p-accent);transform-origin:top;animation:p-connect .7s ease-out both;
+    background:var(--p-accent);transform-origin:top;animation:p-connect var(--p-motion-emphasis) var(--p-motion-ease) both;
   }
-  .p-timeline-entry[data-revealed]::after { animation:p-node .55s ease-out; }
-  .p-dial {transition:rotate .58s cubic-bezier(.2,.75,.25,1);}
+  .p-timeline-entry[data-revealed]::after { animation:p-node var(--p-motion-reveal) var(--p-motion-ease); }
+  .p-dial {transition:rotate var(--p-motion-reveal) var(--p-motion-ease);}
   .p-pointer-active .p-dial {rotate:calc(var(--p-ry,0deg) * 13);}
-  .p-sci-frame[data-revealed] img {animation:p-unveil .85s cubic-bezier(.2,.8,.2,1) both;}
-  .p-hero-code pre {animation:p-code-in .8s .08s steps(7,end) backwards;}
   @keyframes p-draw {from{transform:scaleX(0)}}
   @keyframes p-connect {from{transform:scaleY(0)}}
-  @keyframes p-node {from{transform:scale(.45)} 55%{transform:scale(1.45)}}
+  @keyframes p-node {from{transform:scale(.8)} to{transform:scale(1)}}
   @keyframes p-calibrate {from{rotate:-105deg}}
-  @keyframes p-unveil {from{clip-path:inset(0 72% 0 0)}to{clip-path:inset(0)}}
-  @keyframes p-code-in {from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
-  @supports (animation-timeline:view()) {
-    .p-journey {view-timeline-name:--story;}
-    .p-sci-frame img {scale:1.09;animation:p-story-pan linear both;animation-timeline:--story;animation-range:entry 0% exit 100%;}
-    .p-sci-frame[data-revealed] img {animation:p-story-pan linear both;animation-timeline:--story;animation-range:entry 0% exit 100%;}
-    @keyframes p-story-pan {from{translate:0 -3%}to{translate:0 3%}}
-  }
-}
-@media (max-width:700px) and (prefers-reduced-motion:no-preference) {
-  .p-hero-code pre {animation:none;}
-  .p-hero-terminal-wrap[data-revealed] .p-hero-code pre {animation:p-code-in .7s steps(7,end) backwards;}
+  @keyframes p-code-in {from{opacity:.7;translate:0 4px}to{opacity:1;translate:0 0}}
 }
 
 
@@ -1289,7 +1290,7 @@ html:has(.portfolio-public dialog[open]) {
 }
 .p-portrait-turn.p-show-left {scale:-1 1;}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  .p-portrait-turn {transition:transform .35s cubic-bezier(.22,.7,.25,1);}
+  .p-portrait-turn {transition:transform var(--p-motion-reveal) var(--p-motion-ease);}
   .p-pointer-active .p-portrait-turn {
     transform:perspective(750px) rotateX(var(--p-rx,0deg)) rotateY(var(--p-ry,0deg));
   }
@@ -1299,10 +1300,7 @@ html:has(.portfolio-public dialog[open]) {
   box-shadow:inset 18px 2px 42px #39d9fa20,inset -18px -2px 42px #9170ff24;
 }
 @media (min-width:701px) and (prefers-reduced-motion:no-preference) {
-  .p-dial svg g {transform-origin:center;animation:p-calibrate 1.35s cubic-bezier(.22,.8,.2,1) both;}
-  .p-hero-copy {animation:p-intro-copy .5s cubic-bezier(.18,.72,.24,1) backwards;}
-  .p-hero-terminal-wrap {animation:p-intro-copy .5s .1s ease-out backwards;}
-  @keyframes p-intro-copy {from {opacity:.72;translate:0 10px}}
+  .p-dial svg g {transform-origin:center;animation:p-calibrate var(--p-motion-emphasis) var(--p-motion-ease) both;}
 }
 
 /* The lab uses the same trace and controls in both themes. */
@@ -1333,7 +1331,7 @@ html:has(.portfolio-public dialog[open]) {
 .p-flow [aria-current] {color:var(--p-accent);}
 .p-flow [aria-current] svg {border-color:currentColor;box-shadow:0 0 0 5px color-mix(in srgb,currentColor 9%,transparent);}
 @media (prefers-reduced-motion:no-preference) {
-  .p-flow [aria-current] svg {animation:p-signal .45s ease-out;}
+  .p-flow [aria-current] svg {animation:p-signal var(--p-motion-reveal) var(--p-motion-ease);}
   @keyframes p-signal {from {transform:scale(.88);opacity:.6;}}
 }
 .p-trace {display:flex;flex-direction:column;justify-content:space-between;gap:18px;background:var(--p-nav);border-radius:0 0 9px 0;}
@@ -1380,7 +1378,7 @@ html:has(.portfolio-public dialog[open]) {
 }
 .p-study-map .p-study-description {min-height:5em;margin:0;}
 @media (prefers-reduced-motion:no-preference) {
-  .p-study-map button[aria-pressed=true]::after {animation:p-packet .5s ease-out;}
+  .p-study-map button[aria-pressed=true]::after {animation:p-packet var(--p-motion-emphasis) var(--p-motion-ease);}
   @keyframes p-packet {from {translate:-10px 0;} 80% {translate:6px 0;}}
 }
 @media(max-width:540px) {
@@ -1505,15 +1503,15 @@ html:has(.portfolio-public dialog[open]) {
 @media(prefers-reduced-motion:no-preference) {
   .p-sci-frame[data-revealed]::before {
     content:"";position:absolute;left:0;right:0;height:1px;background:#9ff;pointer-events:none;z-index:1;
-    box-shadow:0 0 14px 2px #5cffff80;animation:p-scan 1.15s ease-out both;top:0;
+    box-shadow:0 0 14px 2px #5cffff80;animation:p-scan var(--p-motion-emphasis) var(--p-motion-ease) both;top:0;
   }
   @keyframes p-scan {from{opacity:0}25%{opacity:.85}to{transform:translateY(400px);opacity:0}}
-  .p-map[data-revealed] .p-stars svg {animation:p-signal .55s ease-out;}
+  .p-map[data-revealed] .p-stars svg {animation:p-signal var(--p-motion-reveal) var(--p-motion-ease);}
   #about .p-callout[data-revealed]::before {
     content:"";position:absolute;inset:-1px 8% auto 8%;height:2px;background:var(--p-accent);
-    transform-origin:left;animation:p-draw .9s ease-out;
+    transform-origin:left;animation:p-draw var(--p-motion-emphasis) var(--p-motion-ease);
   }
-  .p-orbit-mark g {transform-origin:center;animation:p-axis .65s ease-out;}
+  .p-orbit-mark g {transform-origin:center;animation:p-axis var(--p-motion-emphasis) var(--p-motion-ease);}
   @keyframes p-axis {from {rotate:-12deg;opacity:.3;}}
 }
 .p-map li button {
@@ -1549,7 +1547,7 @@ html:has(.portfolio-public dialog[open]) {
   .p-button {position:relative;isolation:isolate;}
   .p-button::before {
     content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:0;
-    border-radius:inherit;transition:opacity .16s;
+    border-radius:inherit;transition:opacity var(--p-motion-quick) var(--p-motion-ease);
     background:radial-gradient(86px circle at var(--p-mx,50%) var(--p-my,50%),#ffffff38,transparent);
   }
   .p-button:hover::before {opacity:1;}
@@ -1583,7 +1581,7 @@ html:has(.portfolio-public dialog[open]) {
 
 .p-terminal-entry pre.p-ascii {color:#89edeb;font-size:clamp(.69rem,2.8vw,.82rem);line-height:1.2;}
 @media(prefers-reduced-motion:no-preference) {
-  .p-ascii {animation:p-code-in .48s steps(8,end) backwards;}
+  .p-ascii {animation:p-code-in var(--p-motion-reveal) var(--p-motion-ease) backwards;}
 }
 
 .p-brief.p-study-page {max-width:960px;}
@@ -1623,8 +1621,8 @@ html:has(.portfolio-public dialog[open]) {
 .p-preview .p-dial {stroke:var(--p-violet);transform-origin:center;}
 .p-project:focus-within .p-preview path:first-child {opacity:1;}
 @media (prefers-reduced-motion:no-preference) {
-  .p-preview .p-dial,.p-project > button svg {transition:transform .45s ease-out;}
-  .p-preview path {transition:opacity .25s;}
+  .p-preview .p-dial,.p-project > button svg {transition:transform var(--p-motion-reveal) var(--p-motion-ease);}
+  .p-preview path {transition:opacity var(--p-motion-standard) var(--p-motion-ease);}
   .p-project:focus-within .p-dial {transform:rotate(60deg);}
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
@@ -1635,16 +1633,16 @@ html:has(.portfolio-public dialog[open]) {
 
 @media (prefers-reduced-motion:no-preference) {
   .p-project[data-revealed] .p-preview > svg > path:first-child {
-    animation:p-circuit-in .48s cubic-bezier(.2,.75,.25,1) backwards;
+    animation:p-circuit-in var(--p-motion-reveal) var(--p-motion-ease) backwards;
   }
   @keyframes p-circuit-in {
-    from {clip-path:inset(0 45%);}
-    to {clip-path:inset(0);}
+    from {opacity:.45;}
+    to {opacity:.55;}
   }
-  .p-lab[data-revealed] .p-trace {animation:p-trace-in .36s ease-out backwards;}
+  .p-lab[data-revealed] .p-trace {animation:p-trace-in var(--p-motion-reveal) var(--p-motion-ease) backwards;}
   @keyframes p-trace-in {from {opacity:.72;} to {opacity:1;}}
   .p-button:focus-visible svg:last-child {transform:translateX(3px);}
-  .p-switch button,.p-icon {transition:background-color .16s,color .16s,border-color .16s,scale .16s;}
+  .p-switch button,.p-icon {transition:background-color var(--p-motion-quick) var(--p-motion-ease),color var(--p-motion-quick) var(--p-motion-ease),border-color var(--p-motion-quick) var(--p-motion-ease),scale var(--p-motion-quick) var(--p-motion-ease);}
   .p-switch button:enabled:active,.p-icon:active {scale:.96;}
 }
 
@@ -1859,4 +1857,13 @@ html:has(.portfolio-public dialog[open]) {
   .p-recruiter .p-brief-award strong,.p-recruiter .p-brief-award p {font-size:8.5pt;}
   .p-recruiter-stack div {padding:4pt 0;}
   .p-recruiter-stack dt,.p-recruiter-stack dd {font-size:8.5pt;}
+}
+
+@media (hover:none), (pointer:coarse) {
+  .portfolio-public .p-button:hover {transform:none;}
+  .portfolio-public .p-button:not(:disabled):active {transform:scale(.985);}
+}
+@media (prefers-reduced-motion:reduce) {
+  .portfolio-public .p-button:not(:disabled):active {transform:none;}
+  .portfolio-public dialog[open]::backdrop {animation:none!important;}
 }
