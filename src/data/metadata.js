@@ -15,6 +15,10 @@ export const META = {
     description:
       "Explore software engineering work in enterprise loyalty, real-time streaming, healthcare, CRM and mobile applications.",
   },
+  "/api-access": {
+    title: "Testing permissions across 90 APIs | Aamir Saleem Lone",
+    description: "How I automated role-based access checks across roughly 90 loyalty APIs. Try a simulated campaign approval and see which test catches a missing check.",
+  },
   "/recruiter": {
     title: "Recruiter overview | Aamir Saleem Lone",
     description: "Aamir’s experience, platform engineering highlights, core skills, contact information and downloadable résumé.",

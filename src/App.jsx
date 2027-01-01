@@ -1,3 +1,4 @@
+import { AccessStudy } from "./public/AccessStudy";
 import { Recruiter } from "./public/Recruiter";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate, Link } from "react-router-dom";
@@ -104,6 +105,7 @@ export function PortfolioRoutes() {
             <Route path="/about" element={<About />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/resume" element={<Resume />} />
+            <Route path="/api-access" element={<AccessStudy />} />
             <Route path="/recruiter" element={<Recruiter />} />
             <Route path="/education" element={<Education />} />
             <Route path="/contact" element={<Contact />} />

@@ -1585,3 +1585,11 @@ html:has(.portfolio-public dialog[open]) {
 @media(prefers-reduced-motion:no-preference) {
   .p-ascii {animation:p-code-in .48s steps(8,end) backwards;}
 }
+
+.p-brief.p-access-study {max-width:960px;}
+.p-study-links {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px;}
+.p-access-study section {margin-top:clamp(28px,4vw,48px);}
+.p-access-study section > p,.p-access-study header p:last-child {max-width:70ch;color:var(--p-muted);margin-block:14px;line-height:1.7;}
+.p-access-study .p-lab {margin-top:24px;}
+.p-access-study ol {padding:0;list-style:decimal inside;}
+.p-access-study li strong {display:inline;}

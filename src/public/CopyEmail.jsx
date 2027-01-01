@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 export function CopyEmail({ email }) {
+  return <CopyText value={email} label="Copy email" name="Email" accessibleLabel="Copy email address" />;
+}
+
+export function CopyText({ value, label, name, accessibleLabel = label }) {
   const [state, setState] = useState("idle");
   useEffect(() => {
     if (state !== "copied") return;
@@ -12,7 +16,7 @@ export function CopyEmail({ email }) {
   async function copy() {
     setState("pending");
     try {
-      await navigator.clipboard.writeText(email);
+      await navigator.clipboard.writeText(value);
       setState("copied");
     } catch {
       setState("blocked");
@@ -22,14 +26,14 @@ export function CopyEmail({ email }) {
   return (
     <div className="p-copy">
       <button type="button" className="p-text-link" onClick={copy}
-        disabled={state === "pending"} aria-label="Copy email address">
+        disabled={state === "pending"} aria-label={accessibleLabel}>
         {state === "copied" ? <Check size={16} /> : <Copy size={16} />}
-        {state === "copied" ? "Copied" : "Copy email"}
+        {state === "copied" ? "Copied" : label}
       </button>
       <span aria-live="polite">
-        {state === "copied" && <span className="p-visually-hidden">Email address copied.</span>}
-        {state === "blocked" && <>Copy manually <input aria-label="Email to copy" readOnly
-          value={email} onFocus={event => event.target.select()} onClick={event => event.target.select()} /></>}
+        {state === "copied" && <span className="p-visually-hidden">{name} copied.</span>}
+        {state === "blocked" && <>Copy manually <input aria-label={name + " to copy"} readOnly
+          value={value} onFocus={event => event.target.select()} onClick={event => event.target.select()} /></>}
       </span>
     </div>
   );

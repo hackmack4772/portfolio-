@@ -77,6 +77,7 @@ function ProjectDialog({ project, onClose }) {
         </button>
         <p className="p-eyebrow">{text(project.category, "Engineering")}</p>
         <h2 id="project-title">{text(project.title, "Project details")}</h2>
+        {study?.path && <Link className="p-text-link" to={study.path}>Read full case study <ArrowRight size={16} /></Link>}
         {study ? <><CaseStudy study={study} /><details className="p-background"><summary>Project overview</summary><p>{plain(project.description)}</p></details></> : <p>{plain(project.description)}</p>}
         <h3>Technologies</h3>
         <ul className="p-tags">

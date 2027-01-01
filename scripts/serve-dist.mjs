@@ -3,7 +3,7 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 const root=path.resolve('dist');
 const port=Number(process.env.PORT || 4173);
-const routes=new Set(['/','/projects','/about','/education','/recruiter','/resume','/contact','/admin']);
+const routes=new Set(['/','/projects','/about','/education','/api-access','/recruiter','/resume','/contact','/admin']);
 const types={'.woff2':'font/woff2','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.pdf':'application/pdf','.png':'image/png','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.xml':'application/xml','.txt':'text/plain','.webmanifest':'application/manifest+json'};
 http.createServer(async (req,res) => {
   try {

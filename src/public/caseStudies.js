@@ -1,6 +1,7 @@
 // Public, simplified examples based on the projects listed in the portfolio.
 const studies = [
   {
+    path: "/api-access",
     match: /enterprise loyalty/i,
     headline: "Making access checks repeatable across ~90 APIs",
     challenge: "Permissions had to stay consistent across services as endpoints and roles changed.",
