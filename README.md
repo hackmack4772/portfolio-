@@ -51,3 +51,7 @@ The three case-study/recruiter share cards are committed JPEG assets in
 `public/social`. To regenerate their original artwork locally when Inkscape and
 ImageMagick are installed, run `node scripts/generate-social-previews.mjs`.
 The normal build does not require those image tools.
+
+### Public visual system
+
+The portfolio uses a shared midnight/cyan/lavender palette, spacing and typography, with a dark cinematic hero in both themes. Home highlights the enterprise loyalty platform in an editorial project grid on desktop; the same cards preserve reading order on narrower screens. Project artwork is lightweight, CSS-rendered conceptual illustration based on public project descriptions, not client screenshots or production data. The motion scale, original portrait sprite, offline-rendered content, and reduced-motion behavior remain intact.

@@ -1,32 +1,73 @@
 import {
-  ShieldCheck, SlidersHorizontal, MessagesSquare, Zap, Radio,
-  HeartPulse, Video, ListChecks, Mail, CodeXml,
+  ArrowRight, ShieldCheck, SlidersHorizontal, MessagesSquare, Zap, Radio,
+  HeartPulse, Video, ListChecks, Mail, CodeXml, LockKeyhole, Monitor, Smartphone,
+  Database, Check, Play, Users, LayoutGrid, ClipboardList, FileText, Send,
 } from "lucide-react";
 
-// Concept illustrations only. No screenshots or customer data.
+// Deliberately schematic illustrations of the publicly described work, never
+// customer screenshots, real user messages, or fabricated product analytics.
 const scenes = [
-  [/enterprise loyalty/i, ShieldCheck, "M18 22H59L81 44H120M18 72H59L81 50H120M180 47H218L243 22H282M218 47L243 72H282"],
-  [/marketing|admin console/i, SlidersHorizontal, "M18 24H106M18 47H106M18 70H106M194 24H282M194 47H282M194 70H282M44 18V30M82 41V53M55 64V76M241 18V30M212 41V53M260 64V76"],
-  [/anonymous/i, MessagesSquare, "M25 22H98V57H60L44 70V57H25ZM40 35H82M40 44H65M202 36H275V71H251V82L235 71H202ZM218 49H260M218 58H245"],
-  [/pwa/i, Zap, "M24 30L41 47L24 64M51 30L68 47L51 64M78 30L95 47L78 64M205 30L222 47L205 64M232 30L249 47L232 64M259 30L276 47L259 64"],
-  [/streaming/i, Radio, "M18 47H34L40 32L48 63L57 15L66 79L76 28L83 58L90 47H117M183 47H202L208 37L216 58L224 24L232 70L241 16L250 78L258 40L264 47H282"],
-  [/healthcare/i, HeartPulse, "M15 47H44L52 35L61 56L69 14L77 78L85 47H117M183 47H213L220 34L229 56L237 14L245 78L253 47H285"],
-  [/zoom/i, Video, "M30 19H98V75H30ZM64 19V75M30 47H98M202 19H270V75H202ZM236 19V75M202 47H270"],
-  [/survey/i, ListChecks, "M20 30H32V42H20ZM44 36H98M20 55H32V67H20ZM44 61H78M204 72V48H218V72ZM230 72V22H244V72ZM256 72V35H270V72Z"],
-  [/crm/i, Mail, "M24 22H72V72H24ZM34 36H61M34 47H61M34 58H51M72 47H117M183 47H222V22H269M222 47V72H269M222 47H269"],
+  { match: /enterprise loyalty/i, kind: "loyalty", tone: "cyan", Icon: ShieldCheck, label: "Access policy" },
+  { match: /marketing|admin console/i, kind: "console", tone: "violet", Icon: SlidersHorizontal, label: "Feature controls" },
+  { match: /anonymous/i, kind: "mobile", tone: "rose", Icon: MessagesSquare, label: "Anonymous messaging" },
+  { match: /pwa/i, kind: "migration", tone: "blue", Icon: Zap, label: "React + Vite" },
+  { match: /streaming/i, kind: "stream", tone: "cyan", Icon: Radio, label: "RTMP → HLS" },
+  { match: /healthcare/i, kind: "health", tone: "mint", Icon: HeartPulse, label: "Doctor portal" },
+  { match: /zoom/i, kind: "meeting", tone: "blue", Icon: Video, label: "Meeting lifecycle" },
+  { match: /survey/i, kind: "survey", tone: "amber", Icon: ListChecks, label: "Conditional logic" },
+  { match: /crm/i, kind: "crm", tone: "violet", Icon: Mail, label: "Email tracking" },
 ];
 
+function MiniWindow({ children, className = "" }) {
+  return <div className={`p-art-window ${className}`}>
+    <div className="p-art-window-bar"><i/><i/><i/><span/></div>
+    {children}
+  </div>;
+}
+
+function Art({ kind, Icon, label }) {
+  switch (kind) {
+    case "loyalty":
+      return <div className="p-art-network">
+        <div className="p-art-node"><LockKeyhole size={22}/><span>Request</span></div>
+        <span className="p-art-connector"/>
+        <div className="p-art-node p-art-policy"><Icon size={36}/><span>Policy</span></div>
+        <span className="p-art-connector"/>
+        <div className="p-art-branches">
+          <div className="p-art-node"><Check size={15}/><span>Allow</span></div>
+          <div className="p-art-node"><LockKeyhole size={15}/><span>Deny</span></div>
+        </div>
+      </div>;
+    case "console":
+      return <MiniWindow className="p-art-console">
+        <div className="p-art-sidebar"><LayoutGrid size={15}/><Users size={15}/><SlidersHorizontal size={15}/></div>
+        <div className="p-art-controls"><strong>Feature controls</strong>{["Moderation","Community","Feature flags"].map((s,i)=><div key={s}><span>{s}</span><i className={i !== 1 ? "p-art-switch on" : "p-art-switch"}/></div>)}</div>
+      </MiniWindow>;
+    case "mobile":
+      return <div className="p-art-phones"><div className="p-art-phone p-art-phone-back"><Users size={18}/><span>Contacts</span><i/><i/><i/></div><div className="p-art-phone p-art-phone-front"><MessagesSquare size={20}/><span>Anonymous</span><div className="p-art-message"><i/><i/></div><div className="p-art-message p-art-reply"><i/></div><Send size={14}/></div></div>;
+    case "migration":
+      return <div className="p-art-migration"><div className="p-art-node"><Monitor size={22}/><span>CRA</span></div><ArrowRight size={24}/><div className="p-art-node p-art-policy"><Zap size={26}/><span>Vite</span></div><ArrowRight size={24}/><div className="p-art-node"><Smartphone size={22}/><span>PWA</span></div></div>;
+    case "stream":
+      return <MiniWindow className="p-art-media"><div className="p-art-screen"><Play size={27}/><span>HLS</span></div><div className="p-art-segments">{Array.from({length:7},(_,i)=><i key={i}/>)}</div><div className="p-art-pipeline"><span>RTMP</span><ArrowRight size={13}/><span>Nginx</span><ArrowRight size={13}/><span>React</span></div></MiniWindow>;
+    case "health":
+      return <MiniWindow className="p-art-dashboard"><div className="p-art-dashboard-head"><HeartPulse size={21}/><strong>Doctor portal</strong></div><div className="p-art-tiles"><div><ClipboardList size={21}/><span>Surveys</span></div><div><Users size={21}/><span>Experts</span></div><div><Video size={21}/><span>Events</span></div></div></MiniWindow>;
+    case "meeting":
+      return <MiniWindow className="p-art-meeting"><div className="p-art-participants">{[1,2,3,4].map(i=><span key={i}><Users size={19}/></span>)}</div><div className="p-art-toolbar"><Video size={14}/><MessagesSquare size={14}/><Radio size={14}/></div></MiniWindow>;
+    case "survey":
+      return <MiniWindow className="p-art-survey"><div className="p-art-question"><ListChecks size={17}/><strong>Question</strong><i/><i/></div><div className="p-art-rule"><span>IF</span><i/><span>THEN</span></div><div className="p-art-chart">{[37,64,48,90,72].map((v,i)=><i key={i} style={{height:`${v}%`}}/>)}</div></MiniWindow>;
+    case "crm":
+      return <MiniWindow className="p-art-dashboard"><div className="p-art-dashboard-head"><Mail size={19}/><strong>Email tracking</strong></div><div className="p-art-list">{[FileText,Send,Database].map((Item,i)=><div key={i}><Item size={17}/><i/><Check size={13}/></div>)}</div></MiniWindow>;
+    default:
+      return <div className="p-art-node p-art-policy"><Icon size={36}/><span>{label}</span></div>;
+  }
+}
+
 export function ProjectPreview({ title }) {
-  const [, Icon, path] = scenes.find(([pattern]) => pattern.test(title)) ??
-    [null, CodeXml, "M24 47H117M183 47H276"];
+  const scene = scenes.find(({match}) => match.test(title)) ??
+    {kind:"generic",tone:"cyan",Icon:CodeXml,label:"Engineering"};
   return (
-    <div className="p-preview" aria-hidden="true">
-      <svg viewBox="0 0 300 94" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
-        <path d={path} opacity=".55" />
-        <circle cx="150" cy="47" r="33" opacity=".35" />
-        <circle className="p-dial" cx="150" cy="47" r="38" strokeDasharray="38 9 3 9.69" />
-        <Icon x="134" y="31" width="32" height="32" strokeWidth={1.5} />
-      </svg>
+    <div className={`p-preview p-preview-${scene.kind}`} data-tone={scene.tone} aria-hidden="true">
+      <div className="p-preview-art"><Art {...scene}/></div>
     </div>
   );
 }

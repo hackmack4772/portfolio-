@@ -156,7 +156,8 @@ export function PublicLayout() {
         Skip to content
       </a>
       <Navigation />
-      <main ref={main} tabIndex={-1} id="main-content">
+      <main ref={main} tabIndex={-1} id="main-content"
+        data-section-anchor={location.pathname === "/" && /^#(?:work|lab|journey|experience|stack|about)$/.test(location.hash) ? location.hash.slice(1) : undefined}>
         <Outlet />
       </main>
       <footer className="p-footer">

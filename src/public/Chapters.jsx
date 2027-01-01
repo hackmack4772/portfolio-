@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 const chapters = [
   ["work", "Work"],
@@ -14,10 +14,11 @@ const chapters = [
 export function Chapters() {
   const [active, setActive] = useState(0);
   const strip = useRef(null);
+  const { hash } = useLocation();
   useEffect(() => {
     const sections = chapters.map(([id]) => document.getElementById(id));
     let frame = 0;
-    let current = 0;
+    let current = -1;
     let positions;
     const update = () => {
       frame = 0;
@@ -57,7 +58,7 @@ export function Chapters() {
       observer?.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [hash]);
   return (
     <nav className="p-chapters" aria-label="On this page" ref={strip}>
       <div className="p-container p-chapter-inner">

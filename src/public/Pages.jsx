@@ -114,11 +114,11 @@ function ProjectDialog({ project, onClose }) {
     </dialog>
   );
 }
-function ProjectsGrid({ projects, headingLevel = 3 }) {
+function ProjectsGrid({ projects, headingLevel = 3, showcase = false }) {
   const [selected, setSelected] = useState(null);
   return (
     <>
-      <div className="p-project-grid">
+      <div className={`p-project-grid${showcase && projects.length === 3 ? " p-project-showcase" : ""}`}>
         {projects.map((p, i) => (
           <ProjectCard
             key={p.id || `${p.title}-${i}`}
@@ -232,7 +232,7 @@ export function Home() {
           </Link>
         </div>
         {featured.length ? (
-          <ProjectsGrid projects={featured} />
+          <ProjectsGrid projects={featured} showcase />
         ) : (
           <p>
             Project details are being updated.{" "}
