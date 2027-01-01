@@ -121,6 +121,13 @@ test('motion is progressive, cursor responsive and accessible', async ({page}) =
   await card.scrollIntoViewIfNeeded();
   await card.hover();
   await expect(card).toHaveClass(/p-pointer-active/);
+  // Model Firefox delivering its final scroll event after the hover has landed.
+  await page.evaluate(async () => {
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+  });
+  await expect(card).toHaveClass(/p-pointer-active/);
   await expect.poll(()=>card.evaluate(el=>el.style.getPropertyValue('--p-rx'))).not.toBe('');
   await card.getByRole('button',{name:/View details/}).click();
   await expect(page.getByRole('dialog')).toBeVisible();

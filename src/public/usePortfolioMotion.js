@@ -25,6 +25,7 @@ export function usePortfolioMotion(mainRef, route) {
       let mutation;
       let active = null;
       let frame = 0;
+      let recheckPointer = false;
       let x = 0, y = 0;
       // Reveal only content initially below the fold; do not hide LCP or keyboard targets.
       if ("IntersectionObserver" in window && Element.prototype.animate) {
@@ -92,8 +93,10 @@ export function usePortfolioMotion(mainRef, route) {
       }
       const paint = () => {
         frame = 0;
+        const hitTest = recheckPointer || active?.classList.contains("p-button");
+        recheckPointer = false;
         if (!active || !active.isConnected) { reset(); return; }
-        if (active.classList.contains("p-button") && !active.contains(document.elementFromPoint(x, y))) {
+        if (hitTest && !active.contains(document.elementFromPoint(x, y))) {
           reset();
           return;
         }
@@ -127,12 +130,15 @@ export function usePortfolioMotion(mainRef, route) {
       const leave = () => {
         if (frame) cancelAnimationFrame(frame);
         frame = 0;
+        recheckPointer = false;
         reset();
       };
       const scroll = () => {
-        // Firefox can deliver the last scroll event after the pointer has landed.
-        // Recheck a hovered button at paint time, even if the mouse is stationary.
-        if (!active?.classList.contains("p-button")) return leave();
+        // Firefox can deliver a delayed scroll event after the pointer lands.
+        // Preserve the interaction if the same target is still beneath it;
+        // otherwise clear the effect on the next coordinated animation frame.
+        if (!active) return;
+        recheckPointer = true;
         if (!frame) frame = requestAnimationFrame(paint);
       };
       const visibility = () => { if (document.hidden) leave(); };
