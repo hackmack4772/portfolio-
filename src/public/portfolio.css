@@ -1069,7 +1069,7 @@ html:has(.portfolio-public dialog[open]) {
 }
 @media (max-width:350px) {
  .p-nav-actions { gap:4px; }
- .p-nav-actions .p-icon { height:42px;width:42px; }
+ .p-nav-actions .p-icon { height:44px;width:44px; }
  .p-brand { font-size:.77rem; }
  .p-hero { padding-inline:16px; }
 
@@ -2319,4 +2319,50 @@ html:has(.portfolio-public dialog[open]) {
   .p-lab-body > div,.p-skill-selector,#skill-projects {padding-inline:14px;}
   .p-stage-text .p-meta {font-size:.69rem;}
   .p-stars button {font-size:.76rem;}
+}
+
+/* Release polish: compact, touch-friendly navigation and project filtering. */
+.portfolio-public .p-header :is(a,button),
+.portfolio-public dialog :is(a,button,input,select,textarea) {
+  scroll-margin-top:0;
+}
+.p-mobile-dialog {
+  width:min(396px, calc(100% - 24px));
+  max-width:none;
+  max-height:calc(100% - 24px);
+  max-height:calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overscroll-behavior:contain;
+}
+.p-mobile-dialog > div {padding:16px;}
+.p-mobile-dialog-head {
+  padding:0 4px 13px;
+  margin-bottom:9px;
+  border-bottom:1px solid var(--p-border);
+}
+.p-mobile-dialog-head strong {font-family:var(--p-display);font-size:1.12rem;}
+.p-mobile-dialog nav {min-width:0;gap:5px;}
+.p-mobile-dialog nav a {
+  display:grid;
+  grid-template-columns:22px minmax(0,1fr) 16px;
+  align-items:center;
+  gap:12px;
+  padding:11px 13px;
+  min-height:50px;
+  border:1px solid transparent;
+  border-radius:var(--p-control);
+  font-weight:600;
+}
+.p-mobile-dialog nav a > svg {color:var(--p-muted);}
+.p-mobile-dialog nav a[aria-current="page"] {border-color:color-mix(in srgb,var(--p-accent) 32%,transparent);}
+.p-mobile-dialog nav a[aria-current="page"] > svg {color:var(--p-accent);}
+@media (hover:hover) and (pointer:fine) {
+  .p-mobile-dialog nav a:not([aria-current]):hover {background:var(--p-nav);border-color:var(--p-border);}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .p-mobile-dialog nav a:active {transform:scale(.985);}
+}
+@media (min-width:360px) and (max-width:760px) {
+  .p-filters {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;}
+  .p-filters label:first-child {grid-column:1 / -1;}
+  .p-filters label {min-width:0;}
 }

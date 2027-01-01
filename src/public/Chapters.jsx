@@ -20,14 +20,16 @@ export function Chapters() {
     let frame = 0;
     let current = -1;
     let positions;
+    let documentHeight = 0;
     const update = () => {
       frame = 0;
       const y = window.scrollY;
       // Section coordinates stay fixed in document space between layout changes.
       if (!positions || !observer) {
         positions = sections.map(section => section ? section.getBoundingClientRect().top + y : Infinity);
+        documentHeight = document.documentElement.scrollHeight;
       }
-      const bottom = y + window.innerHeight >= document.documentElement.scrollHeight - 3;
+      const bottom = y + window.innerHeight >= documentHeight - 3;
       const line = Math.max(148, window.innerHeight * 0.31);
       const index = bottom ? sections.length - 1 :
         Math.max(0, positions.findLastIndex(top => top <= y + line));
@@ -49,6 +51,7 @@ export function Chapters() {
       for (const child of strip.current.parentElement.children) observer.observe(child);
     }
     observer?.observe(strip.current.parentElement);
+    observer?.observe(document.documentElement);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", invalidate);
     schedule();

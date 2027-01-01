@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router-dom";
-import { Moon, Sun, Menu, X, Terminal as TerminalIcon } from "lucide-react";
+import { Moon, Sun, Menu, X, Terminal as TerminalIcon, Home, FolderKanban, UserRound, FileText, GraduationCap, Mail, ChevronRight } from "lucide-react";
 import { useDarkMode } from "../Context/DarkModeContext";
 import { SocialLinks } from "./shared";
 import { useCurrentYear } from "./usePortfolioDate";
@@ -9,12 +9,12 @@ import { getPageSEO } from "../data/metadata";
 const PortfolioTerminal = lazy(() => import("./Terminal"));
 const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const links = [
-  ["/", "Home"],
-  ["/projects", "Projects"],
-  ["/about", "About"],
-  ["/resume", "Resume"],
-  ["/education", "Education"],
-  ["/contact", "Contact"],
+  ["/", "Home", Home],
+  ["/projects", "Projects", FolderKanban],
+  ["/about", "About", UserRound],
+  ["/resume", "Resume", FileText],
+  ["/education", "Education", GraduationCap],
+  ["/contact", "Contact", Mail],
 ];
 export function RouteMeta() {
   const { pathname } = useLocation();
@@ -45,8 +45,8 @@ function Navigation() {
   useEffect(() => {
     setOpen(false);
   }, [location.pathname]);
-  const nav = () =>
-    links.map(([path, label]) => (
+  const nav = (mobile = false) =>
+    links.map(([path, label, Icon]) => (
       <NavLink
         key={path}
         to={path}
@@ -57,7 +57,7 @@ function Navigation() {
           setOpen(false);
         }}
       >
-        {label}
+        {mobile ? <><Icon size={20} aria-hidden="true"/><span>{label}</span><ChevronRight size={16} aria-hidden="true"/></> : label}
       </NavLink>
     ));
   return (
@@ -120,7 +120,7 @@ function Navigation() {
               <X />
             </button>
           </div>
-          <nav aria-label="Mobile primary">{nav()}</nav>
+          <nav aria-label="Mobile primary">{nav(true)}</nav>
         </div>
       </dialog>
     </header>
@@ -135,6 +135,12 @@ export function PublicLayout() {
   useClientLayoutEffect(() => {
     const before = previous.current;
     previous.current = location;
+    // Server-rendered HTML cannot know a URL fragment. Set its layout hint
+    // after hydration, before scrolling, so deep links use actual section sizes.
+    const section = location.pathname === "/" && /^#(?:work|lab|journey|experience|stack|about)$/.test(location.hash)
+      ? location.hash.slice(1) : null;
+    if (section) main.current?.setAttribute("data-section-anchor", section);
+    else main.current?.removeAttribute("data-section-anchor");
     if (before === location) return;
     const routeChanged = before && before.pathname !== location.pathname;
     // Filter changes don't move the viewport. Smooth only explicit same-page links,
@@ -156,8 +162,7 @@ export function PublicLayout() {
         Skip to content
       </a>
       <Navigation />
-      <main ref={main} tabIndex={-1} id="main-content"
-        data-section-anchor={location.pathname === "/" && /^#(?:work|lab|journey|experience|stack|about)$/.test(location.hash) ? location.hash.slice(1) : undefined}>
+      <main ref={main} tabIndex={-1} id="main-content">
         <Outlet />
       </main>
       <footer className="p-footer">
