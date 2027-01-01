@@ -1632,3 +1632,18 @@ html:has(.portfolio-public dialog[open]) {
   .p-project:hover .p-preview path:first-child {opacity:1;}
   .p-project:hover > button svg {transform:translateX(3px);}
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .p-project[data-revealed] .p-preview > svg > path:first-child {
+    animation:p-circuit-in .48s cubic-bezier(.2,.75,.25,1) backwards;
+  }
+  @keyframes p-circuit-in {
+    from {clip-path:inset(0 45%);}
+    to {clip-path:inset(0);}
+  }
+  .p-lab[data-revealed] .p-trace {animation:p-trace-in .36s ease-out backwards;}
+  @keyframes p-trace-in {from {opacity:.72;} to {opacity:1;}}
+  .p-button:focus-visible svg:last-child {transform:translateX(3px);}
+  .p-switch button,.p-icon {transition:background-color .16s,color .16s,border-color .16s,scale .16s;}
+  .p-switch button:enabled:active,.p-icon:active {scale:.96;}
+}

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { mountPortraitMotion } from "./portraitMotion";
 
-const REVEALS = ".p-hero-terminal-wrap, .p-section-heading, .p-project, .p-skill-grid > .p-card, .p-timeline-entry, .p-education-grid > .p-card, .p-sci-frame, .p-map, .p-callout, .p-about-grid";
+const REVEALS = ".p-hero-terminal-wrap, .p-section-heading, .p-project, .p-skill-grid > .p-card, .p-timeline-entry, .p-education-grid > .p-card, .p-sci-frame, .p-map, .p-callout, .p-about-grid, .p-lab, .p-study-page > section:last-child";
 const INTERACTIVE = ".p-button, .p-project, .p-skill-grid > .p-card, .p-education-grid > .p-card, .p-proof > div, .p-sci-frame, .p-hero";
 const clamp = (n) => Math.min(1, Math.max(-1, n));
 
@@ -29,6 +29,8 @@ export function usePortfolioMotion(mainRef, route) {
       // Reveal only content initially below the fold; do not hide LCP or keyboard targets.
       if ("IntersectionObserver" in window && Element.prototype.animate) {
         observer = new IntersectionObserver((entries) => {
+          // Use observer snapshots so single-column cards never wait for a previous row.
+          const rows = new Map();
           for (const entry of entries) {
             const item = entry.target;
             const initialSample = !sampled.has(item);
@@ -39,15 +41,20 @@ export function usePortfolioMotion(mainRef, route) {
             if (initialSample) continue;
             item.dataset.revealed = "true";
             if (item.contains(document.activeElement)) continue;
-            const siblings = item.parentElement?.children;
-            const order = siblings ? Array.prototype.indexOf.call(siblings, item) : 0;
-            const card = item.classList.contains("p-card");
-            const delay = card ? (order % 3) * 72 : 0;
-            // Keep controls in place if a tap lands during a reveal.
-            const entryOffset = item.querySelector("a,button,input") ? "0 0" : "0 12px";
+            let delay = 0;
+            if (item.classList.contains("p-card")) {
+              const row = Math.round(entry.boundingClientRect.top);
+              const group = item.parentElement;
+              const previous = rows.get(group);
+              if (previous?.row === row) delay = Math.min(previous.delay + 50, 100);
+              rows.set(group, { row, delay });
+            }
+            // Preserve hit targets and text contrast while the surrounding artwork enters.
+            const interactive = item.querySelector("a,button,input,select,textarea,summary");
             const animation = item.animate(
-              [{ opacity: 0.52, translate: entryOffset }, { opacity: 1, translate: "0 0" }],
-              { duration: 580, delay, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" },
+              [{ opacity: interactive ? 0.82 : 0.68, translate: interactive ? "0 0" : "0 8px" },
+               { opacity: 1, translate: "0 0" }],
+              { duration: 380, delay, easing: "cubic-bezier(.2,.75,.25,1)", fill: "backwards" },
             );
             running.set(item, animation);
             animation.onfinish = animation.oncancel = () => running.delete(item);
@@ -130,6 +137,7 @@ export function usePortfolioMotion(mainRef, route) {
       };
       const visibility = () => { if (document.hidden) leave(); };
       main.addEventListener("focusin", focus);
+      main.addEventListener("pointerdown", focus, { passive: true });
       main.addEventListener("pointermove", move, { passive: true });
       main.addEventListener("pointerleave", leave, { passive: true });
       window.addEventListener("scroll", scroll, { passive: true });
@@ -140,6 +148,7 @@ export function usePortfolioMotion(mainRef, route) {
         mutation?.disconnect();
         for (const animation of running.values()) animation.cancel();
         main.removeEventListener("focusin", focus);
+        main.removeEventListener("pointerdown", focus);
         main.removeEventListener("pointermove", move);
         main.removeEventListener("pointerleave", leave);
         window.removeEventListener("scroll", scroll);
