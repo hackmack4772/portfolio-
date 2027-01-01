@@ -4,6 +4,8 @@ import { Credentials, Recognition } from "./Recognition";
 import { findStudy } from "./caseStudies";
 import { CaseStudy } from "./CaseStudy";
 import { EngineeringLab } from "./EngineeringLab";
+import { CareerTimeline } from "./CareerTimeline";
+import { journeyMilestone } from "./career";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigationType, useSearchParams } from "react-router-dom";
 import {
@@ -254,7 +256,7 @@ export function Home() {
             decoding="async"
           />
         </figure>
-        <div>
+        <div className="p-journey-copy">
           <SectionHeading eyebrow="My journey" title="Behind the systems." />
           <p>My {displayYears} years of experience have taken me from building full-stack
             applications to engineering distributed rewards systems. Along the way,
@@ -267,8 +269,8 @@ export function Home() {
           title="Engineering experience"
           description="I started as an intern in September 2022 and moved into full-time engineering in January 2023."
         />
+        <CareerTimeline />
         <Recognition compact />
-        <ExperienceList />
       </section>
       <section id="stack" className="p-container p-section">
         <SectionHeading
@@ -296,21 +298,6 @@ export function Home() {
     </>
   );
 }
-// These short milestones complement the full work history on the résumé page.
-// Unknown CMS roles keep their supplied description instead of inheriting a milestone.
-function journeyMilestone(job) {
-  if (job.company === "Shine Dezign Infonet" && /intern/i.test(job.position)) {
-    return "Built testing tools and healthcare features while learning how production applications are developed.";
-  }
-  if (job.company === "Shine Dezign Infonet" && /developer/i.test(job.position)) {
-    return "Shipped CRM, healthcare and real-time applications, including an RTMP-to-HLS streaming pipeline.";
-  }
-  if (job.company === "Comviva" && /engineer/i.test(job.position)) {
-    return "Moved into distributed loyalty systems, API authorization, event-driven workflows and frontend modernization.";
-  }
-  return plain(job.description);
-}
-
 const engineeringApproach = [
   {
     icon: Workflow,

@@ -10,7 +10,7 @@ import {
   Instagram,
   Mail,
   ArrowRight,
-  Download,
+  Download, Server, Monitor, Database, ShieldCheck, Container, CodeXml,
 } from "lucide-react";
 import { usePortfolio } from "../Context/PortfolioDataContext";
 import {
@@ -92,6 +92,10 @@ export function SocialLinks({ extended = false, recruiter = false }) {
     </div>
   );
 }
+const skillIcons = {
+  Backend: Server, Frontend: Monitor, "Data & Messaging": Database,
+  "Security & Real-Time": ShieldCheck, "DevOps & Practice": Container,
+};
 export function SkillGroups() {
   const { skills } = usePortfolio();
   const grouped = new Map();
@@ -103,16 +107,17 @@ export function SkillGroups() {
   }
   return (
     <div className="p-skill-grid">
-      {[...grouped].map(([group, names]) => (
-        <section className="p-card" key={group}>
-          <h3>{group}</h3>
+      {[...grouped].map(([group, names]) => {
+        const Icon = skillIcons[group] ?? CodeXml;
+        return <section className="p-card p-skill-group" key={group}>
+          <div className="p-skill-group-head"><Icon size={23} aria-hidden="true"/><h3>{group}</h3></div>
           <ul className="p-tags">
             {[...new Set(names)].map((name) => (
               <li key={name}>{name}</li>
             ))}
           </ul>
-        </section>
-      ))}
+        </section>;
+      })}
     </div>
   );
 }

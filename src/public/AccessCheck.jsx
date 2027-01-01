@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle2, RotateCcw, XCircle } from "lucide-react";
+import { CheckCircle2, RotateCcw, XCircle, UserRound, ShieldCheck, ShieldOff, Server } from "lucide-react";
 
 // The test fixture and the simulated service make independent decisions.
 const cases = {
@@ -36,6 +36,13 @@ export function AccessCheck() {
               onClick={() => setRole(name)}>{name}</button>
           ))}
         </div>
+        <div className="p-lab-canvas p-access-canvas" data-bypass={missing}>
+          <ol className="p-flow" aria-label="Simulated permission path">
+            <li><span className="p-flow-icon"><UserRound size={25} aria-hidden="true"/></span><span>{role}</span></li>
+            <li aria-current="step" data-bypass={missing}><span className="p-flow-icon">{missing ? <ShieldOff size={25} aria-hidden="true"/> : <ShieldCheck size={25} aria-hidden="true"/>}</span><span>{missing ? "Check skipped" : "Policy check"}</span></li>
+            <li><span className="p-flow-icon"><Server size={25} aria-hidden="true"/></span><span>Approval API</span></li>
+          </ol>
+        </div>
         <button type="button" className="p-text-link" onClick={() => setMissing(!missing)}>
           <RotateCcw size={16} aria-hidden="true" />
           {missing ? "Restore permission check" : "Simulate a missing check"}
@@ -48,7 +55,7 @@ export function AccessCheck() {
         </div>
         <dl>
           <div><dt>Expected</dt><dd>{describe(expected)}</dd></div>
-          <div><dt>Observed</dt><dd>{describe(observed)}</dd></div>
+          <div data-mismatch={!passed}><dt>Observed</dt><dd>{describe(observed)}</dd></div>
         </dl>
         <p>{explanation}</p>
       </div>
