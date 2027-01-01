@@ -5,7 +5,7 @@ import { useDarkMode } from "../Context/DarkModeContext";
 import { SocialLinks } from "./shared";
 import { useCurrentYear } from "./usePortfolioDate";
 import { usePortfolioMotion } from "./usePortfolioMotion";
-import { META, SITE } from "../data/metadata";
+import { getPageSEO } from "../data/metadata";
 const PortfolioTerminal = lazy(() => import("./Terminal"));
 const links = [
   ["/", "Home"],
@@ -18,33 +18,15 @@ const links = [
 export function RouteMeta() {
   const { pathname } = useLocation();
   useEffect(() => {
-    const normalized = pathname.replace(/\/+$/, "") || "/";
-    const canonical = META[normalized]
-      ? normalized
-      : normalized === "/home"
-        ? "/"
-        : null;
-    const m = META[canonical] || {
-      title: pathname.startsWith("/admin")
-        ? "Portfolio Admin"
-        : "Page not found | Aamir Saleem Lone",
-      description: "Portfolio of Aamir Saleem Lone.",
-    };
-    document.title = m.title;
-    const set = (selector, key, val) =>
-      document.head.querySelector(selector)?.setAttribute(key, val);
-    set('meta[name="description"]', "content", m.description);
-    set('meta[property="og:title"]', "content", m.title);
-    set('meta[property="og:description"]', "content", m.description);
-    set('meta[property="og:url"]', "content", SITE + (canonical || "/"));
-    set('meta[name="twitter:title"]', "content", m.title);
-    set('meta[name="twitter:description"]', "content", m.description);
-    set('link[rel="canonical"]', "href", SITE + (canonical || "/"));
-    set(
-      'meta[name="robots"]',
-      "content",
-      canonical ? "index, follow" : "noindex, follow",
-    );
+    const seo = getPageSEO(pathname);
+    document.title = seo.title;
+    document.head.querySelector('link[rel="canonical"]')?.setAttribute("href", seo.canonical);
+    for (const [key, value] of Object.entries(seo.tags)) {
+      const attribute = key.startsWith("og:") ? "property" : "name";
+      document.head.querySelector(`meta[${attribute}="${key}"]`)?.setAttribute("content", value);
+    }
+    const structured = document.getElementById("route-structured-data");
+    if (structured) structured.textContent = JSON.stringify(seo.schema);
   }, [pathname]);
   return null;
 }

@@ -1,10 +1,11 @@
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { INDEXABLE_ROUTES } from '../src/data/metadata.js';
 const root=path.resolve('dist');
 const port=Number(process.env.PORT || 4173);
-const routes=new Set(['/','/projects','/about','/education','/live-streaming','/api-access','/recruiter','/resume','/contact','/admin']);
-const types={'.woff2':'font/woff2','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.pdf':'application/pdf','.png':'image/png','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.xml':'application/xml','.txt':'text/plain','.webmanifest':'application/manifest+json'};
+const routes=new Set([...INDEXABLE_ROUTES,'/admin']);
+const types={'.woff2':'font/woff2','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.pdf':'application/pdf','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.xml':'application/xml','.txt':'text/plain','.webmanifest':'application/manifest+json'};
 http.createServer(async (req,res) => {
   try {
     const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/\/+$/, '') || '/';

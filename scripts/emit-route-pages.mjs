@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { META, SITE } from "../src/data/metadata.js";
+import { getPageSEO, INDEXABLE_ROUTES, sitemapXML } from "../src/data/metadata.js";
 import { calculateExperience } from "../src/utils/experience.js";
 import { renderPage } from "../dist-ssr/server-entry.js";
 const dir = process.argv[2] || "dist";
@@ -18,46 +18,27 @@ const escape = (s) =>
     .replace(/"/g, "&quot;");
 const nav =
   '<nav aria-label="Portfolio"><a href="/">Home</a> · <a href="/projects">Projects</a> · <a href="/about">About</a> · <a href="/resume">Résumé</a> · <a href="/education">Education</a> · <a href="/contact">Contact</a></nav>';
-function generate(route, meta, noindex = false) {
+function generate(route) {
   const name = route.slice(1) || "index";
-  const canonical = SITE + (noindex ? "/" : route);
+  const seo = getPageSEO(route);
+  const noindex = !seo.indexable;
   let page = html
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escape(meta.title)}</title>`)
-    .replace(
-      /<meta name="description"\s+content="[^"]*"\s*\/>/,
-      `<meta name="description" content="${escape(meta.description)}" />`,
-    )
+    .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escape(seo.title)}</title>`)
     .replace(
       /<link rel="canonical" href="[^"]*"\s*\/>/,
-      `<link rel="canonical" href="${canonical}" />`,
-    )
-    .replace(
-      /(<meta property="og:(?:title|description|url)"\s+content=")[^"]*("\s*\/>)/g,
-      (full, start, end) =>
-        start +
-        escape(
-          start.includes("og:title")
-            ? meta.title
-            : start.includes("og:description")
-              ? meta.description
-              : canonical,
-        ) +
-        end,
-    )
-    .replace(
-      /(<meta name="twitter:(?:title|description)"\s+content=")[^"]*("\s*\/>)/g,
-      (full, start, end) =>
-        start +
-        escape(
-          start.includes("twitter:title") ? meta.title : meta.description,
-        ) +
-        end,
+      () => `<link rel="canonical" href="${escape(seo.canonical)}" />`,
     );
-  if (noindex)
-    page = page.replace(
-      /<meta name="robots" content="[^"]*"\s*\/>/,
-      '<meta name="robots" content="noindex, follow" />',
-    );
+  for (const [key, value] of Object.entries(seo.tags)) {
+    const attribute = key.startsWith("og:") ? "property" : "name";
+    const pattern = new RegExp(`<meta ${attribute}="${key}"\\s+content="[^"]*"\\s*\\/>`);
+    if (!pattern.test(page)) throw new Error(`Missing metadata template: ${key}`);
+    page = page.replace(pattern, () => `<meta ${attribute}="${key}" content="${escape(value)}" />`);
+  }
+  const schema = JSON.stringify(seo.schema).replace(/</g, "\\u003c");
+  page = page.replace(
+    /(<script id="route-structured-data" type="application\/ld\+json">)[\s\S]*?(<\/script>)/,
+    (_, open, close) => open + schema + close,
+  );
   if (!noindex || route === "/404") {
     // Discover React's image preload before the module scripts, without
     // duplicating the portrait URL or requesting it on unrelated routes.
@@ -75,22 +56,12 @@ function generate(route, meta, noindex = false) {
   } else
     page = page.replace(
       /<div id="root" class="root">[\s\S]*?<\/div>/,
-      `<div id="root" class="root"><main style="max-width:760px;margin:4rem auto;padding:1.5rem;font-family:system-ui"><h1>${escape(meta.title.split(" | ")[0])}</h1><p>${escape(meta.description)}</p>${nav}</main></div>`,
+      `<div id="root" class="root"><main style="max-width:760px;margin:4rem auto;padding:1.5rem;font-family:system-ui"><h1>${escape(seo.title.split(" | ")[0])}</h1><p>${escape(seo.tags.description)}</p>${nav}</main></div>`,
     );
   fs.writeFileSync(path.join(dir, `${name}.html`), page);
 }
-Object.entries(META).forEach(([route, meta]) => generate(route, meta));
-generate(
-  "/admin",
-  { title: "Portfolio Admin", description: "Private portfolio management." },
-  true,
-);
-generate(
-  "/404",
-  {
-    title: "Page not found | Aamir Saleem Lone",
-    description: "This page does not exist.",
-  },
-  true,
-);
+INDEXABLE_ROUTES.forEach(generate);
+generate("/admin");
+generate("/404");
+fs.writeFileSync(path.join(dir, "sitemap.xml"), sitemapXML());
 fs.copyFileSync("vercel.json", path.join(dir, "vercel.json"));

@@ -43,6 +43,15 @@
       ]
     },
     {
+      "source": "/social/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
       "source": "/cyber/(.*)",
       "headers": [
         {
@@ -91,7 +100,7 @@
       ]
     },
     {
-      "source": "/(about|projects|resume|recruiter|education|contact|admin|404)(.html)?",
+      "source": "/(about|projects|resume|recruiter|education|contact|live-streaming|api-access|admin|404)(.html)?",
       "headers": [
         {
           "key": "Cache-Control",
