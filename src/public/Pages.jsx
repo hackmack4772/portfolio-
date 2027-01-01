@@ -612,6 +612,8 @@ export function Education() {
 }
 export function Contact() {
   const { contact } = usePortfolio();
+  const [params] = useSearchParams();
+  const hiringTopic = params.get("topic") === "engineering-role";
   const [state, setState] = useState("initializing"),
     [error, setError] = useState("");
   // The static page must never submit the visitor's draft before React takes over.
@@ -619,6 +621,11 @@ export function Contact() {
   useEffect(() => setState("idle"), []);
   const busy = useRef(false);
   const form = useRef(null);
+  // Recognize only a fixed topic, never accept personal data or a visitor draft through the URL.
+  useEffect(() => {
+    const subject = form.current?.elements.namedItem("subject");
+    if (hiringTopic && subject && !subject.value) subject.value = "Software engineering opportunity";
+  }, [hiringTopic]);
   const fields = [
     ["user_name", "Name", "text", "name", 100],
     ["user_email", "Email", "email", "email", 254],

@@ -1732,6 +1732,7 @@ html:has(.portfolio-public dialog[open]) {
   color:var(--p-text);
 }
 .p-recruiter .p-recruiter-meta {margin-top:6px;}
+.p-recruiter-focus {max-width:64ch;margin-top:12px;font-size:.98rem;line-height:1.6;}
 .p-recruiter-portrait {
   width:112px;height:112px;object-fit:cover;
   border-radius:var(--p-radius);border:1px solid var(--p-border);
@@ -1835,7 +1836,7 @@ html:has(.portfolio-public dialog[open]) {
   .p-recruiter .p-eyebrow {font-size:8pt;}
   .p-recruiter .p-recruiter-role {font-size:13pt;margin-top:3pt;}
   .p-recruiter .p-recruiter-meta {margin-top:3pt;}
-  .p-recruiter :is(.p-recruiter-portrait,.p-recruiter-tools,.p-copy,.p-recruiter-all) {display:none!important;}
+  .p-recruiter :is(.p-recruiter-portrait,.p-recruiter-focus,.p-recruiter-tools,.p-copy,.p-recruiter-all) {display:none!important;}
   .p-recruiter-contacts {gap:5pt 12pt;padding:6pt 0;}
   .p-recruiter-contacts > a {min-height:0;font-size:8.5pt;}
   .p-recruiter-contacts > a svg {display:none;}

@@ -61,14 +61,16 @@ export function Recruiter() {
           <h1>{text(about.name, "Aamir Saleem Lone")}</h1>
           <p className="p-recruiter-role">Backend &amp; Full-Stack Engineer</p>
           <p className="p-recruiter-meta">{contact.address} · {years} years of experience</p>
+          <p className="p-recruiter-focus">Secure Node.js APIs, event-driven services and React/TypeScript applications — from system design to production support.</p>
         </div>
         <img className="p-recruiter-portrait" src="/cyber/aamir-white-shirt-640.webp"
           width="640" height="640" alt={`Portrait of ${text(about.name, "Aamir Saleem Lone")}`} decoding="async" />
       </header>
       <div className="p-recruiter-tools">
         <div className="p-actions">
-          <ResumeButton />
-          <Button secondary onClick={() => window.print()}><Printer size={17} aria-hidden="true" /> Print overview</Button>
+          <Button to="/contact?topic=engineering-role"><Mail size={17} aria-hidden="true" /> Discuss a role</Button>
+          <ResumeButton secondary />
+          <button type="button" className="p-text-link" onClick={() => window.print()}><Printer size={17} aria-hidden="true" /> Print overview</button>
           <Link className="p-text-link" to="/resume">Full profile <ArrowUpRight size={16}/></Link>
           <CopyText value={SITE + "/recruiter"} label="Copy link" name="Link" />
         </div>

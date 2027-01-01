@@ -13,6 +13,7 @@ test("recruiter overview presents scoped impact and offers accessible sharing an
     await expect(page.locator(".p-recruiter-impact-item")).toHaveCount(4);
     await expect(page.locator(".p-recruiter-metric").first()).toContainText("Users served by the platform");
     await expect(page.getByRole("heading", { name: "Education" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Discuss a role" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Read the access control case study" })).toHaveAttribute("href", "/api-access");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
@@ -30,4 +31,25 @@ test("recruiter overview presents scoped impact and offers accessible sharing an
     const count = (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length;
     expect(count).toBe(1);
   }
+});
+
+test("recruiter can start an editable hiring enquiry without sharing personal details in the URL", async ({ page }) => {
+  await page.goto("/recruiter");
+  await page.getByRole("link", { name: "Discuss a role" }).click();
+  await expect(page).toHaveURL(/\/contact\?topic=engineering-role$/);
+  const subject = page.getByLabel("Subject", { exact: true });
+  await expect(subject).toBeEnabled();
+  await expect(subject).toHaveValue("Software engineering opportunity");
+  await expect(page.getByLabel("Name", { exact: true })).toBeEmpty();
+  await expect(page.getByLabel("Email", { exact: true })).toBeEmpty();
+  await expect(page.getByLabel("Message", { exact: true })).toBeEmpty();
+  await subject.fill("Frontend engineering role");
+  await expect(subject).toHaveValue("Frontend engineering role");
+  await expect(page).toHaveURL(/\/contact\?topic=engineering-role$/);
+  await page.goto("/contact");
+  await expect(subject).toBeEmpty();
+  await page.goto("/contact?topic=engineering-role");
+  await expect(subject).toHaveValue("Software engineering opportunity");
+  await page.goto("/contact?topic=unknown&subject=untrusted");
+  await expect(subject).toBeEmpty();
 });
