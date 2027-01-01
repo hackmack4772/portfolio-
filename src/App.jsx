@@ -1,3 +1,4 @@
+import { StreamingStudy } from "./public/StreamingStudy";
 import { AccessStudy } from "./public/AccessStudy";
 import { Recruiter } from "./public/Recruiter";
 import { lazy, Suspense, useEffect, useState } from "react";
@@ -105,6 +106,7 @@ export function PortfolioRoutes() {
             <Route path="/about" element={<About />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/resume" element={<Resume />} />
+            <Route path="/live-streaming" element={<StreamingStudy />} />
             <Route path="/api-access" element={<AccessStudy />} />
             <Route path="/recruiter" element={<Recruiter />} />
             <Route path="/education" element={<Education />} />

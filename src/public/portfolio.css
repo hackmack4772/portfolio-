@@ -1586,10 +1586,29 @@ html:has(.portfolio-public dialog[open]) {
   .p-ascii {animation:p-code-in .48s steps(8,end) backwards;}
 }
 
-.p-brief.p-access-study {max-width:960px;}
+.p-brief.p-study-page {max-width:960px;}
 .p-study-links {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px;}
-.p-access-study section {margin-top:clamp(28px,4vw,48px);}
-.p-access-study section > p,.p-access-study header p:last-child {max-width:70ch;color:var(--p-muted);margin-block:14px;line-height:1.7;}
-.p-access-study .p-lab {margin-top:24px;}
-.p-access-study ol {padding:0;list-style:decimal inside;}
-.p-access-study li strong {display:inline;}
+.p-study-page section {margin-top:clamp(28px,4vw,48px);}
+.p-study-page section > p,.p-study-page header p:last-child {max-width:70ch;color:var(--p-muted);margin-block:14px;line-height:1.7;}
+.p-study-page .p-lab {margin-top:24px;}
+.p-study-page ol {padding:0;list-style:decimal inside;}
+.p-study-page li strong {display:inline;}
+
+.p-stream {padding:clamp(14px,3vw,32px);}
+.p-stream [role=group] {display:grid;grid-template-columns:repeat(4,1fr);gap:32px;}
+.p-stream button {position:relative;display:grid;justify-items:center;gap:6px;color:var(--p-muted);font-size:.9rem;padding:16px 4px;border:1px solid var(--p-border);border-radius:12px;}
+.p-stream button strong {font:600 1rem var(--p-mono);}
+.p-stream button:hover,.p-stream button[aria-pressed=true] {border-color:var(--p-accent);color:var(--p-accent);}
+.p-stream button[aria-pressed=true] {background:color-mix(in srgb,var(--p-accent) 8%,transparent);}
+.p-stream button:not(:last-child)::after {content:"";position:absolute;left:100%;top:50%;width:34px;height:2px;background:linear-gradient(90deg,var(--p-border),var(--p-accent),var(--p-border)) 0 0/200% 100%;}
+@media (prefers-reduced-motion:no-preference) {
+  .p-stream button::after {animation:stream-flow 1.25s linear 3;}
+  @keyframes stream-flow {to {background-position:-200% 0;}}
+}
+.p-stream [role=status] {margin:22px 0 0;color:var(--p-muted);line-height:1.65;min-height:7em;}
+.p-stream [role=status] strong {color:var(--p-accent);font-family:var(--p-mono);margin-bottom:8px;}
+@media(max-width:640px) {
+  .p-stream [role=group] {grid-template-columns:1fr;gap:16px;}
+  .p-stream button {grid-template-columns:auto 1fr auto;align-items:center;justify-items:start;gap:10px;padding:12px;}
+  .p-stream button:not(:last-child)::after {left:50%;top:100%;transform-origin:left center;transform:rotate(90deg);width:18px;}
+}

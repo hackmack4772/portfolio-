@@ -15,6 +15,10 @@ export const META = {
     description:
       "Explore software engineering work in enterprise loyalty, real-time streaming, healthcare, CRM and mobile applications.",
   },
+  "/live-streaming": {
+    title: "Live streaming with Nginx and React | Aamir Saleem Lone",
+    description: "Follow a live broadcast from RTMP through Nginx and HLS to React. Explore the playback trade-offs behind a 20% latency reduction at Shine Dezign.",
+  },
   "/api-access": {
     title: "Testing permissions across 90 APIs | Aamir Saleem Lone",
     description: "How I automated role-based access checks across roughly 90 loyalty APIs. Try a simulated campaign approval and see which test catches a missing check.",

@@ -9,7 +9,7 @@ const study = findStudy("Enterprise Loyalty Platform");
 
 export function AccessStudy() {
   return (
-    <article className="p-container p-brief p-access-study">
+    <article className="p-container p-brief p-study-page">
       <div className="p-study-links">
         <Link className="p-text-link" to="/projects"><ArrowLeft size={16} /> All projects</Link>
         <CopyText value={SITE + study.path} label="Copy link" name="Link" />

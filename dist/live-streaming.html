@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" data-build-year="2027" data-build-experience="4+">
+
+<head>
+  <!-- =========================
+       BASIC META
+  ========================== -->
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#070a12" />
+  <link rel="preload" href="/fonts/space-grotesk-latin-700.woff2" as="font" type="font/woff2" crossorigin />
+  <script>try{const t=localStorage.getItem("theme");document.documentElement.classList.toggle("light-mode",t==="light");}catch{}</script>
+
+  <!-- =========================
+       ICONS
+  ========================== -->
+  <!-- SVG first: one scalable file covers every modern browser. The PNGs are
+       for Safari/iOS and Android home screens, which do not take SVG. -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <!-- =========================
+       CANONICAL (VERY IMPORTANT)
+  ========================== -->
+  <link rel="canonical" href="https://hackmack.vercel.app/live-streaming" />
+
+  <!-- =========================
+       SEO TITLE & DESCRIPTION
+  ========================== -->
+  <title>Live streaming with Nginx and React | Aamir Saleem Lone</title>
+
+  <meta name="description" content="Follow a live broadcast from RTMP through Nginx and HLS to React. Explore the playback trade-offs behind a 20% latency reduction at Shine Dezign." />
+
+  <!-- =========================
+       SEARCH ENGINE DIRECTIVES
+  ========================== -->
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+  <!-- =========================
+       GOOGLE VERIFICATION (KEEP ONE)
+  ========================== -->
+  <meta name="google-site-verification" content="mnWCdq4puCI5pt-DwBIa6-YCL-tF0trC0QCDR4x0zGA" />
+
+  <!-- =========================
+       OPEN GRAPH (FACEBOOK / LINKEDIN)
+  ========================== -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://hackmack.vercel.app/live-streaming" />
+  <meta property="og:title"
+    content="Live streaming with Nginx and React | Aamir Saleem Lone" />
+  <meta property="og:description"
+    content="Follow a live broadcast from RTMP through Nginx and HLS to React. Explore the playback trade-offs behind a 20% latency reduction at Shine Dezign." />
+  <meta property="og:image" content="https://hackmack.vercel.app/cyber/social-preview-hacker.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Aamir Saleem Lone" />
+  <meta property="og:site_name" content="Hackmack" />
+
+  <!-- =========================
+       TWITTER META
+  ========================== -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title"
+    content="Live streaming with Nginx and React | Aamir Saleem Lone" />
+  <meta name="twitter:description"
+    content="Follow a live broadcast from RTMP through Nginx and HLS to React. Explore the playback trade-offs behind a 20% latency reduction at Shine Dezign." />
+  <meta name="twitter:image" content="https://hackmack.vercel.app/cyber/social-preview-hacker.jpg" />
+  <meta name="twitter:site" content="@hackmack4772" />
+  <meta name="twitter:creator" content="@hackmack4772" />
+
+  <!-- =========================
+       FONTS & STYLES
+  ========================== -->
+
+
+  <!-- =========================
+       STRUCTURED DATA (PERSON ENTITY)
+  ========================== -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Aamir Saleem Lone",
+    "alternateName": "hackmack",
+    "url": "https://hackmack.vercel.app/",
+    "image": "https://hackmack.vercel.app/cyber/aamir-white-shirt-640.webp",
+    "email": "mailto:loneaamir6@gmail.com",
+    "telephone": "+91-9596581274",
+    "jobTitle": "Full-Stack Engineer",
+    "award": "Unit Leader’s Discretionary Award, Comviva, Q1 FY27",
+    "knowsLanguage": ["Kashmiri", "English", "Urdu", "Hindi"],
+    "description": "Full-Stack Engineer building enterprise reward and loyalty platforms, with a focus on backend performance, caching and high-throughput transaction systems.",
+    "worksFor": {
+      "@type": "Organization",
+      "name": "Comviva",
+      "url": "https://www.comviva.com/"
+    },
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Bengaluru",
+      "addressRegion": "Karnataka",
+      "addressCountry": "IN"
+    },
+    "knowsAbout": [
+      "React.js",
+      "React Native",
+      "JavaScript",
+      "PostgreSQL",
+      "Node.js",
+      "TypeScript",
+      "Express.js",
+      "MongoDB",
+      "MySQL",
+      "Redis",
+      "Apache Kafka",
+      "Docker",
+      "Laravel",
+      "Firebase",
+      "WebRTC",
+      "RTMP Streaming",
+      "Socket.io",
+      "REST APIs",
+      "JWT Authentication",
+      "System Design",
+      "Loyalty and Rewards Platforms"
+    ],
+    "alumniOf": [
+      {
+        "@type": "CollegeOrUniversity",
+        "name": "Swami Vivekanand Institute of Engineering & Technology",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Rajpura",
+          "addressRegion": "Punjab",
+          "addressCountry": "IN"
+        }
+      },
+      {
+        "@type": "CollegeOrUniversity",
+        "name": "RIMT University",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Mandi Gobindgarh",
+          "addressRegion": "Punjab",
+          "addressCountry": "IN"
+        }
+      }
+    ],
+    "hasCredential": [
+      {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "degree",
+        "name": "Master of Computer Applications (MCA)",
+        "educationalLevel": "Postgraduate",
+        "recognizedBy": { "@type": "CollegeOrUniversity", "name": "Swami Vivekanand Institute of Engineering & Technology" }
+      },
+      {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "degree",
+        "name": "Bachelor of Computer Applications (BCA)",
+        "educationalLevel": "Undergraduate",
+        "recognizedBy": { "@type": "CollegeOrUniversity", "name": "RIMT University" }
+      }
+    ],
+    "sameAs": [
+      "https://github.com/hackmack4772",
+      "https://www.linkedin.com/in/aamir-saleem-lone/",
+      "https://twitter.com/hackmack4772",
+      "https://www.instagram.com/aamir-saleem-lone"
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Hackmack",
+    "alternateName": "Aamir Saleem Lone Portfolio",
+    "url": "https://hackmack.vercel.app/",
+    "author": { "@type": "Person", "name": "Aamir Saleem Lone" },
+    "copyrightHolder": { "@type": "Person", "name": "Aamir Saleem Lone" },
+    "copyrightYear": 2026,
+    "inLanguage": "en"
+  }
+  </script>
+
+  <script type="module" crossorigin src="/assets/index-D3nV-TeO.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/framework-BRgGM6zP.js">
+  <link rel="stylesheet" crossorigin href="/assets/index-C_JK1Lmt.css">
+</head>
+
+<body>
+  <style>
+    #hm-refresh {
+      position:fixed; z-index:2147483646; pointer-events:none; user-select:none;
+      bottom:calc(24px + env(safe-area-inset-bottom, 0px)); left:50%; transform:translateX(-50%);
+      display:flex; align-items:center; gap:12px; padding:12px 18px;
+      background:#0a1323; color:#e6f1ff; border:1px solid #34526b; border-radius:14px;
+      box-shadow:0 10px 36px #01071752; overflow:hidden;
+      font:700 12px/20px ui-monospace,monospace; letter-spacing:1.2px;
+      transition:opacity .18s;
+    }
+    #hm-refresh[hidden] {display:none}
+    #hm-refresh b {color:#75edee;font-size:16px;letter-spacing:0}
+    #hm-refresh span {color:#c2afff}
+    #hm-refresh i {display:flex;gap:3px;align-items:center}
+    #hm-refresh i::before,#hm-refresh i::after {
+      content:""; width:3px;height:14px;border-radius:2px;background:#75edee;
+      animation:hm-pulse .48s ease-in-out infinite alternate;
+    }
+    #hm-refresh i::after {animation-delay:-.32s;background:#c2afff}
+    #hm-refresh::after {
+      content:"";position:absolute;bottom:0;left:0;width:66%;height:2px;
+      background:linear-gradient(90deg,transparent,#75edee,#b59fff,transparent);
+      animation:hm-scan 1.1s ease-in-out infinite alternate;
+    }
+    @keyframes hm-scan {from{transform:translateX(-60%)}to{transform:translateX(112%)}}
+    @keyframes hm-pulse {from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+    @media (prefers-reduced-motion:reduce) {
+      #hm-refresh {transition:none}
+      #hm-refresh::after,#hm-refresh i::before,#hm-refresh i::after {animation:none}
+    }
+  </style>
+  <div id="hm-refresh" hidden role="status" aria-label="Refreshing portfolio">
+    <b aria-hidden="true">&gt;_</b><div aria-hidden="true">HACK<span>MACK</span></div><i aria-hidden="true"></i>
+  </div>
+  <script>
+    // Independent of React and asset downloads. Never block interaction or navigation.
+    (() => {
+      const badge = document.getElementById("hm-refresh");
+      if (performance.getEntriesByType("navigation")[0]?.type !== "reload" ||
+          location.pathname.startsWith("/admin")) {
+        badge.remove();
+        return;
+      }
+      badge.hidden = false;
+      const start = performance.now();
+      const dismiss = () => {
+        badge.style.opacity = "0";
+        setTimeout(() => badge.remove(), 200);
+      };
+      const deadline = setTimeout(dismiss, 5000);
+      window.addEventListener("load", () => {
+        clearTimeout(deadline);
+        setTimeout(dismiss, Math.max(0, 650 - (performance.now() - start)));
+      }, {once:true});
+      window.addEventListener("pagehide", () => badge.remove(), {once:true});
+    })();
+  </script>
+
+  <noscript>
+    JavaScript enables interactive project filters, theme switching and the contact form.
+  </noscript>
+
+  <div id="root" class="root" data-prerender-route="/live-streaming"><!--$--><div class="portfolio-public"><a class="p-skip" href="#main-content">Skip to content</a><header class="p-header"><div class="p-container p-nav"><a class="p-brand" aria-label="Hackmack home" href="/" data-discover="true"><span class="p-brand-mark" aria-hidden="true">[ &gt;_</span><span>HACK<span class="p-brand-secondary">MACK</span></span><span class="p-brand-mark" aria-hidden="true">]</span></a><nav class="p-desktop-nav" aria-label="Primary"><a class="" href="/" data-discover="true">Home</a><a class="" href="/projects" data-discover="true">Projects</a><a class="" href="/about" data-discover="true">About</a><a class="" href="/resume" data-discover="true">Resume</a><a class="" href="/education" data-discover="true">Education</a><a class="" href="/contact" data-discover="true">Contact</a></nav><div class="p-nav-actions"><button type="button" class="p-icon p-terminal-trigger" aria-label="Open portfolio terminal"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" x2="20" y1="19" y2="19"></line></svg><span>Terminal</span></button><button type="button" class="p-icon" aria-label="Switch to light mode"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button type="button" class="p-icon p-menu" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button></div></div><dialog id="mobile-menu" aria-label="Navigation menu" class="p-mobile-dialog"><div><div class="p-mobile-dialog-head"><strong>Navigation</strong><button type="button" class="p-icon" aria-label="Close menu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div><nav aria-label="Mobile primary"><a class="" href="/" data-discover="true">Home</a><a class="" href="/projects" data-discover="true">Projects</a><a class="" href="/about" data-discover="true">About</a><a class="" href="/resume" data-discover="true">Resume</a><a class="" href="/education" data-discover="true">Education</a><a class="" href="/contact" data-discover="true">Contact</a></nav></div></dialog></header><main tabindex="-1" id="main-content"><article class="p-container p-brief p-study-page"><div class="p-study-links"><a class="p-text-link" href="/projects" data-discover="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All projects</a><div class="p-copy"><button type="button" class="p-text-link" aria-label="Copy link"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>Copy link</button><span aria-live="polite"></span></div></div><header><div><p class="p-eyebrow">Rive Streaming Platform · Aamir Saleem Lone</p><h1>Bringing live video closer to real time</h1><p>I reduced streaming latency by 20% by converting RTMP to HLS on Nginx and playing the stream in React.</p></div></header><section><h2>From broadcaster to browser</h2><p>The broadcast arrived as an RTMP stream that the web player needed in a browser-friendly format.<!-- --> Select a stage to see how it affects the viewer’s delay.</p><div class="p-lab p-stream"><div role="group" aria-label="Streaming stages"><button type="button" aria-pressed="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg><strong>RTMP</strong>Ingest</button><button type="button" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-server" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"></rect><rect width="20" height="8" x="2" y="14" rx="2" ry="2"></rect><line x1="6" x2="6.01" y1="6" y2="6"></line><line x1="6" x2="6.01" y1="18" y2="18"></line></svg><strong>Nginx</strong>Package</button><button type="button" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-video" aria-hidden="true"><path d="M12 12H3"></path><path d="M16 6H3"></path><path d="M12 18H3"></path><path d="m16 12 5 3-5 3v-6Z"></path></svg><strong>HLS</strong>Deliver</button><button type="button" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-play" aria-hidden="true"><path d="M10 7.75a.75.75 0 0 1 1.142-.638l3.664 2.249a.75.75 0 0 1 0 1.278l-3.664 2.25a.75.75 0 0 1-1.142-.64z"></path><path d="M12 17v4"></path><path d="M8 21h8"></path><rect x="2" y="3" width="20" height="14" rx="2"></rect></svg><strong>React</strong>Play</button></div><p role="status" aria-atomic="true"><strong>0<!-- -->1<!-- --> / 04 · <!-- -->RTMP</strong>The broadcaster sends a continuous feed to Nginx over RTMP. If the encoder falls behind here, every viewer sees that delay.</p></div></section><section><h2>How much video should the player hold?</h2><p>Imagine a player keeping three complete segments in reserve. At four seconds each, that’s twelve seconds of video. At two seconds each, it’s six. The player gets closer to live, but it has less time to recover from a slow download and requests files twice as often.</p><p>Those numbers illustrate the trade-off. The 20% figure is the reported project result. To evaluate a change like this, I’d compare a clock in the source video with the same clock on screen and track stalls under the same network conditions.</p></section></article></main><footer class="p-footer"><div class="p-container p-footer-inner"><div><a class="p-brand" href="/" data-discover="true">hackmack<span class="p-accent">.</span></a><p>© <!-- -->2027<!-- --> Aamir Saleem Lone</p></div><div class="p-socials"><a href="https://github.com/hackmack4772" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-github"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg> GitHub <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://www.linkedin.com/in/aamir-saleem-lone/" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-linkedin"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></svg> LinkedIn <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://twitter.com/hackmack4772" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-twitter"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"></path></svg> X <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://www.instagram.com/aamir-saleem-lone" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-instagram"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg> Instagram <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="mailto:loneaamir6@gmail.com"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg> Email</a></div></div></footer></div><!--/$--></div>
+
+</body>
+
+</html>

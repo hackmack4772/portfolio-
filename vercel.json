@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/live-streaming", "destination": "/live-streaming.html" },
     { "source": "/api-access", "destination": "/api-access.html" },
     { "source": "/recruiter", "destination": "/recruiter.html" },
     {

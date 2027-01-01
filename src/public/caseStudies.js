@@ -35,6 +35,7 @@ const studies = [
     ]
   },
   {
+    path: "/live-streaming",
     match: /rive streaming/i,
     headline: "Playing a live broadcast in React",
     challenge: "The broadcast arrived as an RTMP stream that the web player needed in a browser-friendly format.",
