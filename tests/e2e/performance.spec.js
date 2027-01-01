@@ -22,3 +22,37 @@ test("the home page prioritizes one portrait and reuses the shared runtime", asy
   expect(images).toHaveLength(1);
   expect(errors).toEqual([]);
 });
+
+test("mobile chapter tracking reuses positions and adapts to a taller section", async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator(".p-lens")).toBeVisible();
+  const reads = await page.evaluate(async () => {
+    const work = document.getElementById("work");
+    const rect = work.getBoundingClientRect;
+    let count = 0;
+    work.getBoundingClientRect = function() {
+      count++;
+      return rect.call(this);
+    };
+    try {
+      for (let i=1; i<=30; i++) {
+        window.scrollTo(0,i*8);
+        await new Promise(requestAnimationFrame);
+      }
+      return count;
+    } finally {
+      delete work.getBoundingClientRect;
+    }
+  });
+  expect(reads).toBeLessThan(10);
+  const active = page.locator(".p-chapters [aria-current]");
+  await page.evaluate(() => document.getElementById("lab").scrollIntoView({behavior:"instant"}));
+  await expect(active).toHaveText("Lab");
+  await page.evaluate(() => {
+    document.documentElement.style.overflowAnchor = "none";
+    document.getElementById("work").style.paddingBottom = "150vh";
+  });
+  await expect(active).toHaveText("Work");
+});
