@@ -1612,3 +1612,23 @@ html:has(.portfolio-public dialog[open]) {
   .p-stream button {grid-template-columns:auto 1fr auto;align-items:center;justify-items:start;gap:10px;padding:12px;}
   .p-stream button:not(:last-child)::after {left:50%;top:100%;transform-origin:left center;transform:rotate(90deg);width:18px;}
 }
+
+.p-preview {
+  color:var(--p-accent);
+  border-radius:12px;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,currentColor 10%,transparent),transparent 75%),
+    radial-gradient(color-mix(in srgb,currentColor 16%,transparent) 1px,transparent 1px) center/14px 14px var(--p-bg);
+}
+.p-preview > svg {display:block;width:100%;height:clamp(80px,8vw,112px);}
+.p-preview .p-dial {stroke:var(--p-violet);transform-origin:center;}
+.p-project:focus-within .p-preview path:first-child {opacity:1;}
+@media (prefers-reduced-motion:no-preference) {
+  .p-preview .p-dial,.p-project > button svg {transition:transform .45s ease-out;}
+  .p-preview path {transition:opacity .25s;}
+  .p-project:focus-within .p-dial {transform:rotate(60deg);}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .p-project:hover .p-dial {transform:rotate(60deg);}
+  .p-project:hover .p-preview path:first-child {opacity:1;}
+  .p-project:hover > button svg {transform:translateX(3px);}
+}

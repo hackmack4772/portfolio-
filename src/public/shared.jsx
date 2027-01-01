@@ -1,3 +1,4 @@
+import { ProjectPreview } from "./ProjectPreview";
 import { OrbitMark } from "./OrbitMark";
 import { findStudy } from "./caseStudies";
 import { Link } from "react-router-dom";
@@ -142,6 +143,7 @@ export function ProjectCard({ project, onSelect, headingLevel = 3 }) {
     <article className="p-card p-project">
       {study && <span className="p-case-badge">Case study</span>}
       <p className="p-eyebrow p-project-label">{text(project.category, "Engineering")}</p>
+      <ProjectPreview title={title} />
       <Heading>{title}</Heading>
       <p>{study?.headline ?? plain(project.description)}</p>
       <ul className="p-tags">
